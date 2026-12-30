@@ -101,7 +101,7 @@ function strand(host) {
 
 const cvs = $c => document.querySelector($c), head = document.createElement('header'), title = cvs('#cv h2');
 title.before(head); head.append(title);
-pane(head, title, { ink: C[0], ground: C[4], from: .10, to: .62, kelp: true });
+pane(head, title, { ink: C[0], ground: C[4], from: .66, to: .84, kelp: true });
 pane(cvs('footer'), cvs('.mail'), { ink: C[4], ground: C[0], from: .80, to: .34, rule: C[3] });
 strand(cvs('#cv'));
 let was = 0, sy = scrollY;

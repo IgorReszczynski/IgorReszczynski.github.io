@@ -92,10 +92,10 @@ const STOPS = {
   cam: [.62, .42, 2.9, 4.5, H + .055, H + .34],
   dz: [0, .5, .1, 0, 0, 0],
   cx: [0, .1, 0, 0, 0, 0],
-  sx: [.42, .46, .3, .12, .2, .2],
+  sx: [.80, .78, .34, .12, .2, .2],
   sy: [1.02, 1.1, 1.02, 1.22, .27, .27],
-  p0: [.34, .02, .02, .72, .40, 0],
-  p1: [.80, .47, .335, .97, .80, 1],
+  p0: [.75, .73, .90, .75, .50, 0],
+  p1: [.94, .91, .99, .94, .71, 1],
 };
 const at = (k, c) => { const i = Math.min(4, Math.floor(c)); return lerp(STOPS[k][i], STOPS[k][i + 1], c - i); };
 const tune = { rib: 28, bend: .40, cur: .35 };
@@ -471,11 +471,11 @@ const skyline = picture(2048, 560, (x, w, h) => {
 });
 
 const WORDS = [
-  { wide: ['Igor', 'Reszczynski'], tall: ['Igor', 'Reszczynski'], w: .62, y: .46, ty: .44 },
+  { wide: ['Igor', 'Reszczynski'], tall: ['Igor', 'Reszczynski'], w: .70, y: .34, ty: .40 },
   { wide: ['Newcastle'], tall: ['Newcastle'], w: .66, y: .50, ty: .44 },
   { wide: ['Night shift'], tall: ['Night shift'], w: .50, y: .50, ty: .44 },
   { wide: ['Elsewhere'], tall: ['Elsewhere'], w: .66, y: .50, ty: .44 },
-  { wide: ['Zurich'], tall: ['Zurich'], w: .46, y: .60, ty: .62 },
+  { wide: ['Zurich'], tall: ['Zurich'], w: .36, y: .62, ty: .58 },
 ];
 let words = [];
 function letter() {
@@ -494,7 +494,7 @@ let fronds = [], extras = [], rocks = [];
 const push = new Float32Array(ND);
 function plant() {
   let s = 77; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
-  const n = Math.round(clamp(13 + 14 * A, 17, 40)); fronds = [];
+  const n = Math.round(clamp(9 + 8 * A, 13, 26)); fronds = [];
   const add = (X, z, big) => {
     const len = H + .9 + R() * 1.8, top = H - .05 - R() * .10, lean = R() < .5 ? -1 : 1, ph = R() * 6.28, f = {
       X, z, ph, big, top, delay: R() * .6, wob: .05 + R() * .07, len, x: new Float32Array(ND), y: new Float32Array(ND), o: new Float32Array(ND), v: new Float32Array(ND),
@@ -645,7 +645,7 @@ const newFish = (i, x = -4) => ({ x, y: 0, u: 0, v: 0, z: 1.0 + (i * .618 % 1) *
 const fish = Array.from({ length: 65 }, (_, i) => newFish(i));
 
 const ptr = { x: 0, y: 0, u: 0, v: 0, idle: 9, on: 0, down: false, px: 0, rib: null };
-let paneOff = 0, pane = [0, 1], c = 0, target = 0, cVel = 0, cPrev = 0, camPrev = null, time = 0, grow = still.matches ? 1 : 0, enter = still.matches ? 1 : 0, live = true, last = 0, slow = 0, fast = 0, settleFor = 60, best = 1;
+let lull = 0, paneOff = 0, pane = [0, 1], c = 0, target = 0, cVel = 0, cPrev = 0, camPrev = null, time = 0, grow = still.matches ? 1 : 0, enter = still.matches ? 1 : 0, live = true, last = 0, slow = 0, fast = 0, settleFor = 60, best = 1;
 
 let climbTop = 0, climbSpan = 1, capLeft = 20, capW = 380, railH = 1, last_ = 4, leg = 1;
 const roomy = matchMedia('(min-width:1081px)');
@@ -661,7 +661,7 @@ stemWrap.appendChild(stemPath);
 lis.forEach((li, i) => li.style.bottom = i * 25 + '%');
 tabs.forEach((b, i) => { b.setAttribute('aria-label', caps[i].querySelector('h1,h2').textContent); b.addEventListener('click', () => glide(place(i), 900 + 700 * Math.abs(i - c))); });
 caps.forEach((s, i) => s.addEventListener('focusin', () => { if (Math.abs(i - progress()) > .4) scrollTo(0, place(i)); }));
-const next = $('#next'), skip = $('#skip'), NEXT = ['', 'Start climbing', 'Climb to Night shift', 'Climb to Elsewhere', 'Surface in Zurich', 'See the projects'];
+const next = $('#next'), skip = $('#skip'), NEXT = ['', 'Climb through my CV', 'Climb to Night shift', 'Climb to Elsewhere', 'Surface in Zurich', 'See the projects'];
 const upcoming = () => Math.min(5, Math.floor(progress() + .3) + 1);
 next.addEventListener('click', () => { const n = upcoming(); n === 5 ? visit('#projects') : glide(place(n), 1500); });
 const projects = $('#projects'); let here = false, hereTimer = 0;
@@ -671,7 +671,7 @@ function arrive(on) {
 }
 const railEl = $('#rail'), ui = [$('#tools'), $('#go')];
 let lastM = -1, lastNext = -1, shown = -1, lastStem = -1, lastDepthY = -1, lastDepthInt = -1;
-const decks = $$('.deck'), lastDeck = decks.map(() => ''); let lastDrift = -1;
+const decks = $$('#stage .deck').map(e => [e, caps.findIndex(s => `deck-${s.id}` === e.id)]), lastDeck = decks.map(() => ''); let lastDrift = -1;
 const open = caps.map(() => 0), lastO = caps.map(() => -1), lastFull = caps.map(() => false);
 function labels(dt) {
   const near = Math.min(4, Math.round(c)), calm = still.matches, h4 = Math.min(4, c);
@@ -689,9 +689,9 @@ function labels(dt) {
     }
     if (full !== lastFull[i]) { lastFull[i] = full; s.classList.toggle('full', full); }
   }
-  decks.forEach((e, i) => {
+  decks.forEach(([e, i], n) => {
     const off = dive < 0 && boom < 0 ? c - i : 9, on = Math.abs(off) < .3, now = (on ? 'on' : '') + (c > i ? ' past' : '');
-    if (now !== lastDeck[i]) { lastDeck[i] = now; e.classList.toggle('on', on); e.classList.toggle('past', c > i); }
+    if (now !== lastDeck[n]) { lastDeck[n] = now; e.classList.toggle('on', on); e.classList.toggle('past', c > i); }
     if (on) { const y = Math.round(off * Hh * 1.2) / 2; if (y !== lastDrift) { lastDrift = y; e.style.transform = y ? `translate3d(0,${y}px,0)` : ''; } }
   });
   if (near !== shown) { shown = near; tabs.forEach((b, i) => i === near ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); }
@@ -704,7 +704,7 @@ function labels(dt) {
   const m5 = Math.round(smooth(.05, .5, c - 4) * 200) / 200;
   if (m5 !== lastM) { lastM = m5; railEl.style.transform = m5 ? `translate3d(${m5 * 100}%,0,0)` : ''; railEl.style.opacity = m5 ? 1 - m5 : ''; railEl.style.visibility = m5 > .98 ? 'hidden' : ''; ui.forEach(e => { e.style.opacity = m5 ? 1 - m5 : ''; e.style.visibility = m5 > .98 ? 'hidden' : ''; }); }
   if (last_ === 5) arrive(c > 4.985);
-  const n = upcoming(); if (n !== lastNext) { lastNext = n; next.textContent = NEXT[n]; skip.hidden = n === 5; }
+  const n = upcoming(); if (n !== lastNext) { lastNext = n; next.textContent = NEXT[n]; skip.hidden = n > 1; }
 }
 
 let morph = 0;
@@ -762,9 +762,9 @@ function move(e) {
   const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, dt = Math.max(8, e.timeStamp - (ptr.ts || 0)) / 1000;
   const nx = (x / W * 2 - 1) * A, ny = 1 - y / Hh * 2, jump = dt > .2;
   if (!jump) { ptr.u = lerp(ptr.u, clamp((nx - ptr.x) / dt, -3, 3), .6); ptr.v = lerp(ptr.v, clamp((ny - ptr.y) / dt, -3, 3), .6); }
-  if (ptr.down) { paneOff += (x - ptr.px) / room(); }
+  if (ptr.down && x !== ptr.px) { paneOff += (x - ptr.px) / room(); $('#tune').classList.add('known'); }
   const inside = x > pane[0] && x < pane[1], was = ptr.rib;
-  ptr.px = x; ptr.x = nx; ptr.y = ny; ptr.ts = e.timeStamp; ptr.idle = 0;
+  ptr.px = x; ptr.x = nx; ptr.y = ny; ptr.ts = e.timeStamp; ptr.idle = 0; ptr.dry = e.target !== cv && e.target !== stage;
   const k = inside ? ribAt(x) : null;
   if (!ptr.down && was !== null && k !== null && k !== was && !still.matches) {
     const f = clamp(Math.abs(ptr.u) * .45, .15, 1), dir = Math.sign(k - was);
@@ -1135,10 +1135,11 @@ function swimSpot() {
   }
   return c < 4.5 && y > -1.1 && y < 1.1;
 }
-otterEl.addEventListener('pointerenter', e => { swim.hov = e.pointerType === 'mouse'; });
+otterEl.addEventListener('pointerenter', e => { swim.hov = e.pointerType === 'mouse'; if (swim.hov && pet.mode === 0 && sayEl.hidden) { pet.shout = 1.6; say(LINES[pet.n++ % LINES.length]); poke(); } });
 otterEl.addEventListener('pointerleave', () => { swim.hov = false; });
 const more = $('#more'), crew = $('#crew'), CREW = 65, FULL_CREW = 100;
-$('.crew').hidden = still.matches;
+const rally = () => { if (Math.abs(c - 2) < .45 && !still.matches) $('.crew').hidden = false; };
+stage.addEventListener('pointerdown', e => { if (e.target === cv) rally(); });
 more.addEventListener('click', () => {
   if (fish.length >= FULL_CREW) { fish.length = CREW; more.textContent = 'Spin up 5 more'; crew.textContent = 'Back to 65.'; return; }
   for (let i = 0; i < 5; i++) fish.push(newFish(fish.length, i % 2 ? A * 1.5 : -A * 1.5));
@@ -1149,7 +1150,7 @@ const GLYPH = { a: '00 26 40|12 32', b: '00 06 36 45 44 33 03|33 42 41 30 00', c
 const decked = matchMedia('(min-width:1081px) and (min-height:561px)');
 const spell = { text: '', left: 0, on: 0, met: false };
 function lineUp(text, secs) {
-  spell.text = text; spell.left = secs; const segs = []; let total = 0; const chars = [...text], side = decked.matches, room_ = side ? [A * .16, A * (1 - 2 * rail / W) - .16] : A > .9 ? [-A + (capLeft + 470) / W * 2 * A, A * (1 - 2 * rail / W) - .10] : [-A * .86, A * .74], cell = 5.3, wide_ = chars.length * cell - 1.3;
+  spell.text = text; spell.left = secs; const segs = []; let total = 0; const chars = [...text], side = decked.matches, room_ = side ? [A * .16, A * (1 - 2 * rail / W) - .42] : A > .9 ? [-A + (capLeft + 470) / W * 2 * A, A * (1 - 2 * rail / W) - .10] : [-A * .86, A * .74], cell = 5.3, wide_ = chars.length * cell - 1.3;
   const s = Math.min((room_[1] - room_[0]) / wide_, (side ? .34 : A > .9 ? .74 : .30) / 6), x0 = (room_[0] + room_[1]) / 2 - wide_ * s / 2, y0 = (side ? .50 : A > .9 ? -.42 : .74) - 3 * s;
   chars.forEach((ch, i) => (GLYPH[ch] || '').split('|').forEach(str => { const p = str.split(' ').map(k => [x0 + (i * cell + +k[0]) * s, y0 + k[1] * s]); for (let j = 1; j < p.length; j++) { const dx = p[j][0] - p[j - 1][0], dy = p[j][1] - p[j - 1][1], l = Math.hypot(dx, dy); if (l > 0) { segs.push([p[j - 1], dx / l, dy / l, l, total]); total += l; } } }));
   if (!segs.length) return; const free = [...fish], n = fish.length; fish.forEach(f => f.sx = null);
@@ -1161,21 +1162,20 @@ function lineUp(text, secs) {
 }
 function spellMove(dt) {
   const near = Math.abs(c - 2); if (near > .6) { spell.met = false; spell.left = 0; }
-  if (A > .9 && near < .16 && !spell.met && dive < 0) { spell.met = true; lineUp('ncl1', 7); }
+  if (A > .9 && near < .16 && !spell.met && dive < 0) { spell.met = true; lineUp('ncl1', 4); }
   if (spell.left > 0) spell.left -= dt; else spell.text = '';
   spell.on += ((spell.left > 0 ? 1 : 0) - spell.on) * (1 - Math.exp(-dt * (spell.left > 0 ? 5 : 3)));
 }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || Math.abs(c - 2) > .45 || boom >= 0 || still.matches || !/^[a-z0-9]$/i.test(e.key) || e.target.closest?.('input,textarea,select')) return;
-  spell.met = true; lineUp(((spell.left > .4 && spell.typed ? spell.text : '') + e.key.toLowerCase()).slice(-5), 4); spell.typed = true;
+  spell.met = true; lineUp(((spell.left > .4 && spell.typed ? spell.text : '') + e.key.toLowerCase()).slice(-5), 4); spell.typed = true; rally();
 });
 
 function step(dt) {
-  time += dt; ptr.idle += dt;
+  time += dt * (1 - .65 * lull); ptr.idle += dt;
   ptr.on = lerp(ptr.on, ptr.idle < 1.6 ? 1 : 0, 1 - Math.exp(-dt * 4));
-  const gust = tune.cur / .35, cam = at('cam', c), dz = at('dz', c), cx = at('cx', c);
-  if (ptr.idle < .12) splat(ptr.x, ptr.y, ptr.u * .95, ptr.v * .95, .17);
-  else if (ptr.idle > 3 && !still.matches) { const q = time * .5; splat(A * .7 * Math.sin(q * 1.1), .5 * Math.sin(q * 1.7 + 1), A * .42 * Math.cos(q * 1.1), .40 * Math.cos(q * 1.7 + 1), .22); }
+  const gust = tune.cur / .35 * (1 - .7 * lull), cam = at('cam', c), dz = at('dz', c), cx = at('cx', c);
+  if (ptr.idle < .12 && !ptr.dry) splat(ptr.x, ptr.y, ptr.u * .95, ptr.v * .95, .17);
   flow(dt);
 
   const t1 = time * .75, t2 = time * 1.33, nx = NX, ny = NY, mx = nx - 1.001, my = ny - 1.001, gxS = .5 * nx / A, gxO = .5 * nx - .5, gyS = .5 * ny, gyO = .5 * ny - .5;
@@ -1185,7 +1185,7 @@ function step(dt) {
   const aside = smooth(1.45, 1.92, c) * (1 - smooth(3.30, 3.85, c)), wider = smooth(2.35, 2.9, c);
   for (let fn = 0; fn < fronds.length; fn++) {
     const f = fronds[fn]; if (f.home === undefined) f.home = f.X;
-    if (f.z < 3.2) { const side = f.home >= .05 * A ? 1 : -1, go = f.z < 1.95 || side > 0 && f.home / f.z > .45 * A ? aside : aside * wider, off = side * Math.max(side * f.home, (side > 0 ? 1.0 : .92) * A * f.z + .16 * (f.r[1] - .3) + (A < .9 ? .36 * f.z * wider : 0)); f.X = lerp(f.home, off, go); }
+    if (f.z < 3.2) { const side = f.home >= .05 * A ? 1 : -1, go = f.z < 1.2 ? 1 : f.z < 1.95 || side > 0 && f.home / f.z > .45 * A ? aside : aside * wider, off = side * Math.max(side * f.home, 1.06 * A * f.z + .16 * (f.r[1] - .3) + (A < .9 ? .36 * f.z * wider : 0)); f.X = lerp(f.home, off, go); }
     const z = Math.max(.35, f.z - dz), iz = 1 / z, { x, y, o, v, a, w, r } = f;
     const ph1 = t1 + f.X * .25, ph2 = t2 + f.X * .5;
     for (let i = 1; i < ND; i++) {
@@ -1233,7 +1233,7 @@ function step(dt) {
     if (m.y > 1.06) m.y -= 2.12; else if (m.y < -1.06) m.y += 2.12;
   }
   const nf = fish.length, here = 1 - smooth(.42, .85, Math.abs(c - 2)), auto = ptr.idle > 2.5;
-  const fx = here > .01 ? (auto ? A * .42 * Math.sin(time * .42) : clamp(ptr.x, -A * .85, A * .8)) : (c < 2 ? -A * 2.6 : A * 2.6), fy = auto ? (decked.matches ? .44 + .16 * Math.sin(time * .67) : .12 + .26 * Math.sin(time * .67)) : clamp(ptr.y, -.8, .85), wide = Math.min(.78, A * .62);
+  const fx = here > .01 ? (auto ? decked.matches ? A * (.46 + .08 * Math.sin(time * .42)) : A * .42 * Math.sin(time * .42) : clamp(ptr.x, -A * .85, A * .8)) : (c < 2 ? -A * 2.6 : A * 2.6), fy = auto ? (decked.matches ? .48 + .06 * Math.sin(time * .67) : .12 + .26 * Math.sin(time * .67)) : clamp(ptr.y, -.8, .85), wide = Math.min(.78, A * .62);
   const fTurn = 1 - Math.exp(-dt * 6);
   for (let i = 0; i < nf; i++) {
     const f = fish[i], g = f.a + time * .35, tx = fx + Math.cos(g) * f.r * wide, ty = fy + Math.sin(g) * f.r * wide * .55 + .05 * Math.sin(time * 1.3 + f.a);
@@ -1325,7 +1325,7 @@ function fill() {
   for (let i = 0, mo = 0; i < NM; i++) {
     const m = motes[i], sp = Math.sqrt(m.u * m.u + m.v * m.v), boost = sp * .32;
     mData[mo++] = m.x * A; mData[mo++] = m.y; mData[mo++] = m.u * .035; mData[mo++] = m.v * .035;
-    mData[mo++] = m.rad; mData[mo++] = m.base + (boost < .5 ? boost : .5);
+    mData[mo++] = m.rad; mData[mo++] = m.base * (i & 1 ? 1 - lull : 1) + (boost < .5 ? boost : .5);
   }
   if (nb > 0) { gl.bindBuffer(gl.ARRAY_BUFFER, bBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, bData, 0, bo); }
   if (nd > 0) { gl.bindBuffer(gl.ARRAY_BUFFER, dBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dData, 0, do_); }
@@ -1347,7 +1347,7 @@ function drawCard(tex, box, z, mode, turn = 0) {
 }
 const wBox = [0, 0, 0, 0], wMode = [0, 0, 0, 0], brBox = [0, 0, 0, 0], brMode = [1, 0, 0, .85], skBox = [0, 0, 0, 0], skMode = [2, 0, 0, 1];
 function wordBox(o, i) {
-  const m = capLeft, usable = W - rail - m * 2; let w = usable * (o.tall ? (i === 4 ? .8 : 1) : o.w);
+  const m = capLeft, usable = W - rail - m * 2; let w = usable * (o.tall ? (i === 4 ? .5 + .12 / A : 1) : o.w);
   const low = Hh < 560; w = Math.min(w, Hh * (low ? (i === 4 ? .21 : .30) : .52) / o.k); const full = w / (1 - o.pad * 2), left = m - full * o.pad, h = full * o.k, y = (low ? (i === 4 ? .46 : .30) : o.tall ? o.ty : o.y) - (c - i) * 2.3;
   const x0 = (left / W * 2 - 1) * A, hh = h / Hh; wBox[0] = x0; wBox[1] = y - hh; wBox[2] = x0 + full / W * 2 * A; wBox[3] = y + hh; return wBox;
 }
@@ -1427,9 +1427,9 @@ function call(far) {
 }
 function whaleMove(dt) {
   const w = whale, seen = c > 1.45 && c < 4.8;
-  if (c > 2.32 && !w.cue && seen) { w.cue = true; if (dive >= 0) { w.n = 1; call(false); w.u = 1.2; } else if (w.u > wEdge() + WL) call(false); }
+  if (c > 2.32 && !w.cue && seen) { w.cue = true; if (dive >= 0) { w.n = 1; call(false); w.u = 1.2; } }
   if (c < 1.45) { w.cue = false; w.u = 1e3; if (w.n < 3) w.n = 0; return; }
-  if (w.u > wEdge() + WL) { if (c > 2.5 && c < 4.2 && (w.rest += dt) > 5) call(w.n % 3 === 2); return; }
+  if (w.u > wEdge() + WL) { if (Math.abs(c - 3) < .12 && (w.rest += dt) > 13) { call(w.n % 3 === 2); w.rest = -30; } return; }
   const e = wSpot(.226), mid = Math.abs(e[0]) < A * .55 && ptr.idle < 2.5, d = Math.hypot(ptr.x - e[0], ptr.y - e[1]) || 1, idle = ptr.idle > 6;
   w.v += ((mid && d < .8 ? .22 : w.u < 0 ? 1 : .60) - w.v) * (1 - Math.exp(-dt * 1.1)); w.u += w.v * dt; w.ph += dt * (.75 + w.v * .75);
   const k = 1 - Math.exp(-dt * 7); w.lx += (((idle ? 0 : (ptr.x - e[0]) / Math.max(d, .35)) * -w.dir) - w.lx) * k; w.ly += ((idle ? 0 : (ptr.y - e[1]) / Math.max(d, .35)) - w.ly) * k;
@@ -1511,7 +1511,7 @@ function brew() {
   for (let i = 0; i < NP; i++) { plankton[i * 4] = (Math.random() * 2.12 - 1.06) * A; plankton[i * 4 + 1] = Math.random() * 2.12 - 1.06; plankton[i * 4 + 2] = .75 + Math.pow(Math.random(), 1.8) * 2.2; plankton[i * 4 + 3] = Math.random(); }
 }
 function waft(dt, rise) {
-  const nx = NX, mx = NX - 1.001, my = NY - 1.001, gxS = .5 * nx / A, gxO = .5 * nx - .5, gyS = .5 * NY, gyO = .5 * NY - .5, t1 = time * .75, cam = at('cam', c), side = A * 1.06, gust = tune.cur / .39;
+  const nx = NX, mx = NX - 1.001, my = NY - 1.001, gxS = .5 * nx / A, gxO = .5 * nx - .5, gyS = .5 * NY, gyO = .5 * NY - .5, t1 = time * .75, cam = at('cam', c), side = A * 1.06, gust = tune.cur / .39 * (1 - .7 * lull);
   for (let i = 0, k = 0; i < NP; i++, k += 4) {
     const x = plankton[k], y = plankton[k + 1], z = plankton[k + 2], iz = 1 / z;
     let px = x * gxS + gxO, py = y * gyS + gyO;
@@ -1649,14 +1649,14 @@ void main(){
   o=vec4(t,0,0,a);
 }`);
 const tVao = vao(() => { gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); attr(0, 2, 2, 0, 0); });
-const tail = { t: 99, next: 2.2, x: 0, s: .16, n: 0, up: false, hit: false };
+const tail = { t: 99, next: 7, x: 0, s: .16, n: 0, up: false, hit: false };
 const tailSpot = () => { tail.x = A * (A > .9 ? .635 : -.30); tail.s = A > .9 ? .25 : .19; return (H - at('cam', c)) * 2 + .055; };
 function tailUp() { tail.t = 0; tail.n++; tail.next = 16 + Math.random() * 12; tail.up = tail.hit = false; tail.lean = (Math.random() - .5) * .8; note(.02, 1); }
 function tailMove(dt) {
-  if (Math.abs(c - 4) > .12 || dive >= 0 || boom >= 0) { tail.next = Math.max(tail.next, 1.6); if (c < 3.5) { tail.t = 99; tail.next = 1.6; } if (tail.t > 6) return; }
+  if (Math.abs(c - 4) > .12 || dive >= 0 || boom >= 0) { tail.next = Math.max(tail.next, 7); if (c < 3.5) { tail.t = 99; tail.next = 7; } if (tail.t > 6) return; }
   if (tail.t > 6) { if ((tail.next -= dt) < 0) tailUp(); return; }
   tail.t += dt; const y = tailSpot(), kick = (n, f) => { for (let i = 0; i < n; i++) splash(tail.x + (Math.random() - .5) * tail.s * 1.6, y, 5, f * (.6 + Math.random() * .6)); };
-  if (tail.t > .35 && !tail.up) { tail.up = true; kick(4, .55); if (!otterEl.hidden && sayEl.hidden && pet.mode === 0) { pet.shout = 1.6; pet.v += .5; say('what the helly'); } }
+  if (tail.t > .35 && !tail.up) { tail.up = true; kick(4, .55); }
   if (tail.t > 4.1 && !tail.hit) { tail.hit = true; kick(7, .9); splat(tail.x, y - .15, 0, -1.4, .3); pet.w += 1.1; pet.v += .35; note(.12, .9); for (let i = 1; i < NR - 1; i++) { const p = i * tune.rib / W * 2 * A - A; rv[i] += Math.sin(i * 1.7) * 9 * Math.exp(-((p - tail.x) ** 2) * 6); } ribActive = true; }
 }
 function tailDraw() {
@@ -1692,9 +1692,9 @@ function draw() {
   use(water); gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE0);
   if (c < 1.95) { const z = 5.2 - dz * 2, ww = Math.max(4.6, A * 4.2) / z * 1.5, hh = ww * 720 / 2048, y = (-.35 - cam) / z, x = (.12 * A); brBox[0] = x - ww; brBox[1] = y; brBox[2] = x + ww; brBox[3] = y + hh * 2; brMode[1] = .28 + .4 * (1 - smooth(0, 1, c)); drawCard(bridge, brBox, 9.99, brMode); }
-  if (c > 3) { const ww = Math.max(A, 1.25), hh = Math.min(.82, ww * 2 * 560 / 2048), sx = A < 1.25 ? -.2 : 0; skBox[0] = -ww + sx; skBox[1] = -.012; skBox[2] = ww + sx; skBox[3] = hh - .012; drawCard(skyline, skBox, 9.99, skMode); }
+  if (c > 3) { const ww = Math.max(A, 1.25), hh = Math.min(.82, ww * 2 * 560 / 2048), sx = A < .9 ? .02 : A < 1.25 ? -.2 : 0; skBox[0] = -ww + sx; skBox[1] = -.012; skBox[2] = ww + sx; skBox[3] = hh - .012; drawCard(skyline, skBox, 9.99, skMode); }
   gl.disable(gl.DEPTH_TEST);
-  for (let i = 0; i < words.length; i++) { const o = words[i], a = 1 - smooth(.30, .72, Math.abs(c - i)); if (a > 0) { wMode[0] = i > 2 ? .25 : 0; wMode[1] = i > 2 ? smooth(.45, .8, night) : 1; wMode[2] = i > 2 ? .5 * smooth(.8, 1, night) : .5; wMode[3] = a * (i ? 1 : enter) * (boom < 0 ? 1 : 1 - smooth(0, .4, boom) + smooth(5.2, 5.7, boom)); drawCard(o.t, wordBox(o, i), i === 4 ? 1.9 : 1.24, wMode); } }
+  for (let i = 0; i < words.length; i++) { const o = words[i], a = 1 - smooth(.30, .72, Math.abs(c - i)); if (a > 0) { wMode[0] = i > 2 ? .25 : 0; wMode[1] = i > 2 ? smooth(.45, .8, night) : 1; wMode[2] = i > 2 ? .5 * smooth(.8, 1, night) : .9; wMode[3] = a * (i ? 1 : enter) * (boom < 0 ? 1 : 1 - smooth(0, .4, boom) + smooth(5.2, 5.7, boom)); drawCard(o.t, wordBox(o, i), i === 4 ? 1.9 : 1.24, wMode); } }
   tailDraw(); petDraw();
   if (A > .9 && c < 3.4) {
     let nNear = 0; while (nNear < fronds.length && fronds[nNear].z - dz < 1.2) nNear++;
@@ -1727,7 +1727,7 @@ function draw() {
 
 function slide() {
   const w = at('p1', c) - at('p0', c), mid = at('p0', c) + w / 2; paneOff = clamp(paneOff, -mid, 1 - mid);
-  const come = 1 - Math.pow(1 - enter, 3), x = (at('p0', c) + paneOff + (1 - come) * .8) * room(); morph = clamp(c - 4, 0, 1); const wide = smooth(0, .75, morph); pane = [lerp(x, 0, wide), lerp(x + w * room(), W, wide)];
+  const come = 1 - Math.pow(1 - enter, 3), way = c < 4 ? Math.sin(c * 3.14159) ** 2 : 0, x = (at('p0', c) + paneOff + (1 - come) * .8 - .5 * way + (A < .9 ? .5 * (1 - way) : 0)) * room(); morph = clamp(c - 4, 0, 1); const wide = smooth(0, .75, morph); pane = [lerp(x, 0, wide), lerp(x + w * room(), W, wide)];
   if (!panel.hidden && document.activeElement !== inp.pos) inp.pos.value = (mid + paneOff) * 100;
 }
 let asked = false;
@@ -1750,13 +1750,14 @@ function frame(now) {
   if (falling) {
     if (inked) dive += wall;
     const k = clamp((dive - .7) / 3.1, 0, 1); target = 4 * (1 - k * k * (3 - 2 * k)); if (k >= 1) { dive = -1; waited = 0; }
-  } else if (target < .01 && waited > 5 && waited < 34) { const k = (waited - 5) % 7 / 1.5; if (k < 1) target = .10 * Math.sin(k * 3.14159) ** 2; }
+  }
   const om = 11, ex = Math.exp(-om * wall), df = c - target, bb = cVel + om * df;
   c = clamp(target + (df + bb * wall) * ex, 0, last_);
   cVel = (cVel - om * bb * wall) * ex;
   if (Math.abs(c - target) < 1e-4 && Math.abs(cVel) < 1e-3) { c = target; cVel = 0; }
   const dc = c - cPrev; cPrev = c;
   if (Math.abs(dc) > .002 && !ptr.down) paneOff *= Math.exp(-wall * 4);
+  const busy = bare || enter < 1 || Math.abs(cVel) > .02 || Math.abs(c - Math.round(c)) > .06; lull += (+!busy - lull) * (1 - Math.exp(-wall * (busy ? 6 : 1.4)));
   slide(); whaleMove(dt); spellMove(dt); wetMove(dt); tailMove(dt); step(dt); petMove(dt); shake(dt, -dc * 1.5 + (enter < .5 ? dt * 1.2 : 0)); shatter(dt); labels(Math.min(wall, .15)); draw();
   if (hum && sound) hum.lp.frequency.setTargetAtTime(160 + 1500 * Math.pow(c / 4, 2.2), ac.currentTime, .3);
   if (raw > 25 && raw < 600) { slow += Math.min(5, raw / 25); fast = 0; }
