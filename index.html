@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Igor Reszczynski</title>
+<meta name="description" content="Igor Reszczynski, informatics student in Zurich. A CV you climb: from the sea floor in 2023 to the surface today, through a kelp forest behind fluted glass.">
+<meta name="theme-color" content="#08130F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%2308130F' d='M0 0h4v20H0z'/%3E%3Cpath fill='%2315332F' d='M4 0h4v20H4z'/%3E%3Cpath fill='%2351664D' d='M8 0h4v20H8z'/%3E%3Cpath fill='%23A5A36E' d='M12 0h4v20h-4z'/%3E%3Cpath fill='%23E3D7A4' d='M16 0h4v20h-4z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav id="top" aria-label="Main">
+  <a href="#climb" aria-current="true">Climb</a>
+  <a href="#projects">Projects</a>
+  <a href="#cv">CV</a>
+  <a href="#contact">Contact</a>
+  <p id="tally" role="status" hidden></p>
+</nav>
+
+<div id="climb">
+  <div id="stage">
+    <canvas id="c" aria-hidden="true"></canvas>
+
+    <div id="tools">
+      <button id="snd" type="button" aria-pressed="false">Sound off</button>
+      <button id="tune" type="button" aria-expanded="false" aria-controls="panel">Tune the glass</button>
+      <form id="panel" hidden>
+        <label for="pos">Slide the pane <input id="pos" type="range" min="0" max="100" value="50"></label>
+        <label for="rib">Rib width <input id="rib" type="range" min="8" max="90" value="28"></label>
+        <label for="bend">Bend of the glass <input id="bend" type="range" min="0" max="100" value="40"></label>
+        <label for="cur">Strength of the current <input id="cur" type="range" min="0" max="100" value="35"></label>
+        <button id="reset" type="button">Put it back</button>
+      </form>
+    </div>
+
+    <article class="stop" id="start">
+      <h1>Igor Reszczynski</h1>
+      <p>I study informatics in Zurich and build a search assistant for a Swiss town council. This page is my CV as a climb. You start on the sea floor in 2023 and surface where I am now.</p>
+      <p class="hint">Scroll, or press the button. The glass slides if you drag it.</p>
+    </article>
+
+    <article class="stop" id="newcastle">
+      <h2>Newcastle</h2>
+      <p>Kelp has no roots, only a holdfast that grips the rock. Mine was a computer science degree at Newcastle University: First Class Honours, with modules from algorithm design to security programming and visual analytics.</p>
+      <p>Around lectures I taught classes of 11 to 15-year-olds, looked after more than 40 IKEA delivery drivers a shift and kept crowds moving on the Tyne and Wear Metro.</p>
+    </article>
+
+    <article class="stop" id="night-shift">
+      <h2>Night shift</h2>
+      <p>I joined Amazon’s NCL1 robotics warehouse as an intern in 2025. A year later I came back as an area manager, the youngest in an intake of about 200.</p>
+      <p class="school">There are 65 fish in this school, about one for each person on my shift. <span class="moves">Move through the water and they follow you. <span class="keys">Type a word and they spell it.</span></span></p>
+      <p class="crew" hidden><button id="more" type="button">Spin up 5 more</button> <span id="crew" role="status"></span></p>
+    </article>
+
+    <article class="stop" id="elsewhere">
+      <h2>Elsewhere</h2>
+      <p>Aarhus, for data mining in R. Singapore, to work out why smart lighting stalls: the landlord pays and the tenant gets the savings. Strasbourg and Brussels, to argue about European policy.</p>
+      <p>Two competitive grants from Newcastle University, £4,000 in all, funded the first two.</p>
+    </article>
+
+    <article class="stop" id="zurich">
+      <h2>Zurich</h2>
+      <p>I’m taking an MSc in Informatics at the University of Zurich and looking for a working-student role or internship from February 2027.</p>
+      <p class="go"><a href="mailto:igor.reszczynski@gmail.com">Email me</a><a href="https://github.com/IgorReszczynski">GitHub</a><a href="https://www.linkedin.com/in/reszczynski">LinkedIn</a></p>
+    </article>
+
+    <div id="go">
+      <button id="next" type="button">Start climbing</button>
+      <a id="skip" href="#projects">Skip to projects</a>
+    </div>
+
+    <button id="sun" type="button" aria-label="Put the sun down" aria-pressed="false" hidden></button>
+    <button id="otter" type="button" aria-label="Nudge the otter" hidden></button>
+    <p id="say" role="status" hidden></p>
+
+    <nav id="rail" aria-label="Stops on the climb">
+      <svg viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 100C4 92 16 84 10 74S4 58 10 48S16 32 10 22S6 8 10 0"/></svg>
+      <svg id="stem" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 100C4 92 16 84 10 74S4 58 10 48S16 32 10 22S6 8 10 0"/></svg>
+      <ol>
+        <li><button type="button">Start</button></li>
+        <li><button type="button">Newcastle</button></li>
+        <li><button type="button">Night shift</button></li>
+        <li><button type="button">Elsewhere</button></li>
+        <li><button type="button">Zurich</button></li>
+      </ol>
+      <span id="depth" aria-hidden="true">30 m</span>
+    </nav>
+  </div>
+</div>
+
+<div id="crash" role="status" hidden><strong>502</strong><span></span></div>
+
+<main>
+  <section id="projects">
+    <header>
+      <h2>Projects</h2>
+      <p>Nineteen panes of the same glass. Open one and its ribs unfold.</p>
+    </header>
+    <div class="flutes">
+      <article class="flute on">
+        <h3><button type="button" aria-expanded="true" data-line="Hybrid search with sources">Council records</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="An archive of 120 documents and 40 recordings, with an answer linked to five of them"></canvas>
+          <input type="range" min="1" max="160" value="80" aria-label="Ask a different part of the archive">
+          <div class="bar"><p>Point at the archive to ask it something. Every answer shows its sources.</p></div>
+        </div>
+        <div class="in">
+          <strong>20 years</strong>
+          <p>of a town’s political memory, searchable in plain language. The goal for the Gemeinderat in Dübendorf: a source behind every answer, on local hardware.</p>
+          <p>Retrieval is hybrid. German full-text search and pgvector similarity are merged by reciprocal rank fusion. Speech models transcribe the Swiss German meetings and name the councillor behind each statement.</p>
+          <p class="did"><b>Achieved:</b> 120 documents and about 40 meetings indexed, 770 automated tests, and a specification I wrote from the councillors’ requirements.</p>
+          <p class="meta">Lead developer, pro bono since September 2026. Python, FastAPI, TypeScript, PostgreSQL. Private repository.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Participatory budgeting study">Civic budget</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="Six columns, one for each public service, as tall as its budget"></canvas>
+          <input type="range" min="0" max="21.3" step="0.1" value="0" data-name="Adult social care" data-amount="113.6" aria-label="Savings from Adult social care and public health, in millions of pounds">
+          <input type="range" min="0" max="21.3" step="0.1" value="0" data-name="Children and families" data-amount="72.3" aria-label="Savings from Children and families, in millions of pounds">
+          <input type="range" min="0" max="21.3" step="0.1" value="0" data-name="Neighbourhoods" data-amount="38.8" aria-label="Savings from Neighbourhoods, housing and environment, in millions of pounds">
+          <input type="range" min="0" max="21.3" step="0.1" value="0" data-name="Transport" data-amount="35.4" aria-label="Savings from Transport, investment and growth, in millions of pounds">
+          <input type="range" min="0" max="21.3" step="0.1" value="0" data-name="Corporate" data-amount="17.1" aria-label="Savings from Corporate costs and reserves, in millions of pounds">
+          <input type="range" min="0" max="21.3" step="0.1" value="0" data-name="Admin" data-amount="15.9" aria-label="Savings from Council administration, staff and support services, in millions of pounds">
+          <div class="bar"><p>Press and hold a column to pull money out of it.</p><button type="button">Put it back</button></div>
+        </div>
+        <div class="in">
+          <strong>£293m</strong>
+          <p>of real council spending, put in people’s hands. You move money between six public services and have to find £21.3m of savings before you can finish.</p>
+          <p>The app is a step machine. All session state sits in one React context that survives a reload, and Firestore rules validate every write. A coin flip at the start decides between this version and a read-only control.</p>
+          <p class="did"><b>Achieved:</b> Designed, built and deployed alone, from four interviews to a 54-point specification to a live study on the council’s own 2025–26 budget.</p>
+          <p class="meta">React, TypeScript, Firestore. 2026. <a href="https://dissie.vercel.app">Try the platform</a></p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="A randomised experiment">Dissertation</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="19 people as dots, dropped at random into two groups"></canvas>
+          <div class="bar"><p>Only chance picks the group. An example draw, not the study’s data.</p><button type="button">Drop them again</button></div>
+          <span data-name="Real control" hidden></span><span data-name="Read-only" hidden></span>
+        </div>
+        <div class="in">
+          <strong>75%</strong>
+          <p>for a randomised, between-subjects experiment. The question: does real control over public money leave people feeling more powerful than simply being shown it?</p>
+          <p>I measured 12 empowerment items before and after, plus a knowledge quiz. With 19 participants I used non-parametric tests and reported effect sizes. The interviews gave 19 coded themes and three personas.</p>
+          <p class="did"><b>Achieved:</b> First Class, and the findings went to the council’s budget consultation team.</p>
+          <p class="meta">Newcastle University. 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="A continuous tax model">Tax curves</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="The income tax bands of England for 2025–26 as steps, against one smooth curve"></canvas>
+          <input type="range" min="0" max="160000" step="1000" value="45000" aria-label="Income a year">
+          <input type="range" min="0" max="100" value="46" aria-label="Bend of the smooth curve">
+          <div class="bar"><p>Drag the curve to bend it. It’s a sketch, not the calibrated model. The steps are England’s real bands for 2025–26.</p></div>
+        </div>
+        <div class="in">
+          <strong>36 million</strong>
+          <p>taxpayers in a model that replaces the UK’s fixed income tax bands with one continuous marginal rate, linear or logistic.</p>
+          <p>What you owe is the integral of that rate, solved numerically. Revenue comes from a truncated normal income distribution, scaled so that the 2023 bands raise their real £275.7bn baseline.</p>
+          <p class="did"><b>Achieved:</b> Bend the curve and it recomputes the revenue, the share paid by the top 1% and your own bill.</p>
+          <p class="meta">Python, NumPy, SciPy, Matplotlib. <a href="https://github.com/IgorReszczynski/Progressive-Income-Tax-UK-calculator-for-2023">See the model</a></p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="172 economies, 13 indicators">Visualisation</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="172 lines running across 13 axes"></canvas>
+          <input type="range" min="1" max="13" value="4" aria-label="Choose an axis">
+          <input type="range" min="0" max="100" value="37" aria-label="Move along the axis">
+          <div class="bar"><p>Drag over the lines to pick some out. Real counts, made-up lines.</p></div>
+        </div>
+        <div class="in">
+          <strong style="--n:8.1">172 countries</strong>
+          <p>with 13 indicators each in one interactive dashboard. The goal: compare whole economies at a glance.</p>
+          <p>I cleaned and normalised the data, derived a composite score for economic health and built three views on it: parallel coordinates, a heatmap and a scatter matrix.</p>
+          <p class="did"><b>Achieved:</b> Two full analytics builds. CostCompass takes the idea to cities, with maps, trends over time and personal recommendations, from the API to the interface.</p>
+          <p class="meta">Python, pandas, Altair, React, Leaflet, Flask. 2025 to 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Machine-checked Lean proofs">Open Math Agents</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="224 ticks above a proof checker"></canvas>
+          <div class="bar"><p>True claims get in, false ones bounce.</p><button type="button">Send a claim</button></div>
+          <span class="told" role="status"></span>
+        </div>
+        <div class="in">
+          <strong style="--n:7.45">224 merged</strong>
+          <p>pull requests in a public effort to solve open maths problems with AI. The goal: proofs that nobody has to take on trust.</p>
+          <p>Each step is written in Lean 4 on top of Mathlib, and the kernel either accepts it or rejects it. I run the agents, audit what they produce and submit what compiles. When the repository <button class="boom" type="button">went kaboom with 502 errors</button>, we waited and kept going.</p>
+          <p class="did"><b>Achieved:</b> 224 contributions accepted into a repository I don’t control.</p>
+          <p class="meta">Lean 4, Python. November 2026. <a href="https://lefttosolve.com">See the catalogue</a> <a href="https://github.com/IgorReszczynski/IgorReszczynski-open-math-agents">My fork</a></p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Offline speech to text">Live transcriber</button></h3>
+        <div class="art wide">
+          <canvas role="img" aria-label="A sound wave that turns into the words of this text"></canvas>
+          <input type="range" min="1" max="12" value="8" aria-label="Where the laptop sits, from the front row to the back">
+          <div class="bar"><p>Drag the laptop to another row.</p></div>
+        </div>
+        <div class="in">
+          <strong>No cloud</strong>
+          <p>needed, and no NVIDIA card. The goal: follow a lecture live from the back row, on my own laptop.</p>
+          <p>Whisper large-v3-turbo runs on AMD’s integrated graphics through Vulkan. Voice embeddings tell the speakers apart and Qwen3-4B writes the notes.</p>
+          <p class="did"><b>Achieved:</b> An offline Windows app, grown from my port of the DAVA research pipeline. Its default mode matches full accuracy at about a third of the graphics load.</p>
+          <p class="meta">Python, whisper.cpp. 2026. <a href="https://github.com/IgorReszczynski/dava-pipeline/tree/live-lecture-transcriber">See the live version</a></p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="A PDF parser that won’t guess">Flight plans</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="A dense, made-up flight plan next to the clean record read from it"></canvas>
+          <input type="range" min="0" max="100" step="4" value="0" aria-valuetext="0 of 5 fields read" aria-label="Read down the page" data-record='[["Flight","OTTER 1"],["Route","KELP to SURF"],["Times","06:10 to 07:45"],["Fuel","5,400 kg"],["Crew","Not read","Line 17 is smudged."]]'>
+          <div class="bar"><p>Slide over the page to read it. It’s a made-up flight.</p><button type="button">Read it again</button></div>
+        </div>
+        <div class="in">
+          <strong>161 tests</strong>
+          <p>guard a .NET library that turns dense airline dispatch PDFs into one typed record per flight.</p>
+          <p>The text in these PDFs isn’t stored in reading order, so fields are found by their position relative to anchor labels. Chapters are joined on date and flight number. A field that can’t be read returns a machine-readable diagnostic, never a guess.</p>
+          <p class="did"><b>Achieved:</b> All four flights in the sample packet extracted with zero diagnostics.</p>
+          <p class="meta">C#, .NET 10, PdfPig, xUnit. November 2026. Private repository.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Late orders found in PDFs">Promise ledger</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="Five bikes on five calendars, each later than the day its customer was promised"></canvas>
+          <input type="range" min="0" max="91" value="70" data-told="49" data-name="James" aria-label="Delivery day of James’s bike">
+          <input type="range" min="0" max="91" value="51" data-told="20" data-name="Moritz" aria-label="Delivery day of Moritz’s bike">
+          <input type="range" min="0" max="91" value="77" data-told="49" data-name="Simon" aria-label="Delivery day of Simon’s bike">
+          <input type="range" min="0" max="91" value="56" data-told="42" data-name="Léa" aria-label="Delivery day of Léa’s bike">
+          <input type="range" min="0" max="91" value="63" data-told="49" data-name="Sofia" aria-label="Delivery day of Sofia’s bike">
+          <div class="bar"><p>Drag a bike to another day. The flag is what the customer was told.</p><button type="button">Tell everyone</button></div>
+        </div>
+        <div class="in">
+          <strong>108 days</strong>
+          <p>of delays that no customer had been told about, found in one quarter of a bike shop’s inbox: 102 supplier PDFs in four languages.</p>
+          <p>A language model only copies fields into a fixed schema. Plain code rejects any value that isn’t printed in the PDF, runs a three-way match against the orders and sends low-confidence reads to a person.</p>
+          <p class="did"><b>Achieved:</b> Five late promises surfaced, invoice errors ranked by money at risk and an update drafted in each customer’s language. The shop is made up.</p>
+          <p class="meta">Python, SQLite, local language models. 67 tests. November 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Automation audit and gateway">Shadow AI</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="Messages drift through a pane of glass that blacks out the card numbers in them"></canvas>
+          <input type="range" min="0" max="100" value="46" aria-label="Position of the glass">
+          <div class="bar"><p>Move the glass. It does the real check on made-up numbers, so order numbers get through.</p></div>
+        </div>
+        <div class="in">
+          <strong>12 found</strong>
+          <p>on four laptops, and nobody had a list. The goal: an inventory of the AI automations people build at work, each with an owner, a key and a risk tier.</p>
+          <p>Detectors read scripts, Claude skills, n8n and Zapier flows. Luhn and mod-97 checks find card numbers and IBANs. Approved tools reach a model through one gateway that redacts and logs every call.</p>
+          <p class="did"><b>Achieved:</b> Scan, security review, catalogue and gateway work end to end without a network. The company is made up.</p>
+          <p class="meta">Python, SQLite, local language models. 57 tests. November 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="A monitor for AI agents">Alp</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="Goats grazing on an alp. One of them has stopped and is waiting for an answer"></canvas>
+          <div class="bar"><p>Click a goat to ask what it’s doing. Say yes to the one that’s waiting.</p><button type="button">Say yes</button></div>
+        </div>
+        <div class="in">
+          <strong>One goat</strong>
+          <p>for every AI agent at work on my laptop. The goal: see who is waiting without opening every chat. A goat grazes while its agent is busy and stops when the agent needs me.</p>
+          <p>A small Python server reads the tail of each agent’s session log and maps the latest event to a state. There’s a cowbell, too.</p>
+          <p class="did"><b>Achieved:</b> Between jobs it prepares me for this winter’s five exams, with 517 questions, a mock oral and a small game for each course.</p>
+          <p class="meta">Python, JavaScript. Built with Claude. December 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="A federal Europe, drafted">Constitution</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="A parliament of 700 seats, with a line at seat 351"></canvas>
+          <input type="range" min="0" max="700" value="0" aria-label="Members who agree on the next Chancellor">
+          <div class="bar"><p>Move across the seats to gather votes. A Chancellor only falls when 351 members agree on the next one.</p></div>
+        </div>
+        <div class="in">
+          <strong style="--n:7.3">132 articles</strong>
+          <p>for a federal Europe. The goal: a complete separation of powers, down to who holds each one, for how long, and what happens by itself when a deadline is missed.</p>
+          <p>A Chancellor falls only by a constructive vote, so 351 of 700 members first have to agree on a successor. I set the terms, with defence, foreign policy, taxes and borders at the top, and Claude drafted the text to that brief.</p>
+          <p class="did"><b>Achieved:</b> About 19,000 words, and an interactive atlas that traces who elects whom and how a law gets through.</p>
+          <p class="meta">Constitutional design, HTML. November 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Finds figures that changed">Restatements</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="392 dots, one for each published figure, placed by how much it changed a year later"></canvas>
+          <input type="range" min="-30" max="230" value="70" aria-label="How big a change has to be to count">
+          <div class="bar"><p>Drag the line to decide what counts as a change. Every dot is a real published figure.</p><button type="button">Publish again</button></div>
+        </div>
+        <div class="in">
+          <strong style="--n:6.2">81 figures</strong>
+          <p>changed by 5% or more between two editions of one mining company’s climate data. The goal: find every restatement before the auditors ask.</p>
+          <p>76 metrics are pinned to labelled rows, which gives 392 comparisons. No model is involved, so the same input always gives the same workbook, and all 34,195 formula cells are recomputed independently in pandas.</p>
+          <p class="did"><b>Achieved:</b> Changes come with a likely cause quoted from the footnotes. Nine checks catch every error planted in a month of made-up site data.</p>
+          <p class="meta">Python, pandas, Excel. 65 tests. November 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Risk-gated order execution">Trading bot</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="A share price with a stop below it that climbs in steps"></canvas>
+          <input type="range" min="0" max="100" value="55" aria-label="Push the price up or down">
+          <div class="bar"><p>Point above or below the price to push it. The stop follows it up, never down. The prices are made up, the rule is the bot’s own.</p></div>
+        </div>
+        <div class="in">
+          <strong>Two locks</strong>
+          <p>stand between this bot and real money: a setting and a command-line flag. Without both, it trades a practice account.</p>
+          <p>A language model returns a structured plan for mid-sized US shares. A rule-based risk gate caps each position at 20% of the account. A daily watchdog, with no model in it, trails the stops by average true range and only ever raises them.</p>
+          <p class="did"><b>Achieved:</b> The full path from screening to order execution, with a dry run that sends nothing.</p>
+          <p class="meta">Python, SQLite, Docker. 32 tests. November 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Swiss tax and benefit engine">Marginal rates</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="How much of each extra 500 francs goes to tax, social insurance, lost subsidies and childcare, by income"></canvas>
+          <input type="range" min="0" max="159500" step="500" value="74000" aria-label="Income a year, in francs">
+          <div class="bar"><p>Drag along the income. The rules are simplified and made up, the method is the engine’s own.</p></div>
+        </div>
+        <div class="in">
+          <strong style="--n:7.1">500 francs</strong>
+          <p>more in salary can leave a family with less. The goal: put a number on that for households in Zurich, Winterthur and Uster.</p>
+          <p>The engine combines the federal tax calculator with premium subsidies and each city’s childcare tariff, then differences disposable income over 500 francs. It tells a real policy cliff from a rounding step in the tax tables.</p>
+          <p class="did"><b>Achieved:</b> 15 modules with zero errors under strict type checking, and a build that compares every published file with the code behind it.</p>
+          <p class="meta">Python, Pydantic, mypy. Written with a coding agent to a 5,300-word specification. September 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Checked SQL, measured uplift">Audience builder</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="3,410 customers as dots, split into those who got an email and those held back"></canvas>
+          <input type="range" min="2" max="50" value="20" aria-label="Share of customers held back, in percent">
+          <div class="bar"><p>Drag the line to hold back more or fewer customers. Too few, and luck can’t be ruled out.</p><button type="button">Send again</button></div>
+        </div>
+        <div class="in">
+          <strong>95% sure</strong>
+          <p>is the bar before anyone calls a campaign a success. The goal: marketing describes an audience in plain English and gets SQL it can trust.</p>
+          <p>Every query has to pass eight checks, such as consent, duplicates and time windows, and a failure goes back to the agent. A random holdout then measures the uplift, with a confidence interval and Cohen’s h.</p>
+          <p class="did"><b>Achieved:</b> A working front end where the uplift statistics are computed live. It’s a prototype: the example queries are scripted and the customers are made up.</p>
+          <p class="meta">JavaScript, SQL. November 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Every answer cites its page">Fund reports</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="17 figures from an English and a German fund report, each pair joined by a thread"></canvas>
+          <input type="range" min="1" max="17" value="1" aria-label="Choose a figure">
+          <div class="bar"><p>Click a figure to misprint it in German. Click again to repair it.</p><button type="button">Misprint one</button></div>
+        </div>
+        <div class="in">
+          <strong>17 of 17</strong>
+          <p>figures agree between the English and the German edition of one real fund report. The goal: answer product questions from the reports, with a page reference for every number.</p>
+          <p>Questions about figures go to SQL, questions about strategy go to text retrieval, and comparisons go to both. Each answer shows its route, its query and its page.</p>
+          <p class="did"><b>Achieved:</b> An interface that answers in both languages. It’s a prototype with scripted answers, but the 17 figures are read from the PDFs.</p>
+          <p class="meta">JavaScript, SQL. November 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="An essay on Europe’s decline">Industrial question</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="The essay in tiny type, ten chapters, one of them lit"></canvas>
+          <input type="range" min="1" max="10" value="1" aria-label="Choose a chapter">
+          <div class="bar"><p>Move down the page to read a line from each chapter.</p></div>
+        </div>
+        <div class="in">
+          <strong style="--n:7.75">8,000 words</strong>
+          <p>on why Europe lost its industry and what it would take to rebuild it. The goal: one argument that ties energy, defence, procurement and debt together.</p>
+          <p>It works through five causes, seven conditions for a recovery and five scenarios for the next fifteen years. The thesis: the EU’s institutions don’t fit the task, so states and regions will have to move first.</p>
+          <p class="did"><b>Achieved:</b> A complete essay in ten chapters.</p>
+          <p class="meta">Political economy. May 2026.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="A forecast with a backtest">Order forecast</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="Three years of monthly orders and a forecast for the next one"></canvas>
+          <input type="range" min="34" max="100" value="70" aria-label="Weight of the newest year, in percent">
+          <div class="bar"><p>Drag to decide how much the newest year counts. The orders are made up.</p></div>
+        </div>
+        <div class="in">
+          <strong style="--n:7">1,434 cells</strong>
+          <p>of live Excel formulas turn a purchasing history into next year’s forecast. The goal: a number that a buyer can defend.</p>
+          <p>Past years are annualised and weighted. Recurring orders are kept apart from one-off projects, and the monthly split blends seasonality with an even spread. A backtest reruns the method on earlier years.</p>
+          <p class="did"><b>Achieved:</b> All eight reconciliation checks pass. The backtest missed by a lot, so the workbook gives a low, a base and a high case and says why.</p>
+          <p class="meta">Excel, Python. Built with Claude. December 2026. The company’s own numbers aren’t shown.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="cv">
+    <h2>The full CV</h2>
+
+    <h3>Work</h3>
+    <div class="row">
+      <p class="when">Sep 2026 to now</p>
+      <div>
+        <h4>Technical lead, AI council records platform</h4>
+        <p class="at">Gemeinderat Dübendorf, Canton of Zurich. Pro bono.</p>
+        <ul>
+          <li>Built safeguards against scraping the archive and profiling local politicians.</li>
+          <li>Lead developer on the student team, working with Claude Code and OpenAI Codex.</li>
+          <li>Built hybrid search over German documents and Swiss German recordings, with a source behind every answer and 770 automated tests.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">Jul to Sep 2026</p>
+      <div>
+        <h4>Area manager, outbound pick</h4>
+        <p class="at">Amazon NCL1, United Kingdom</p>
+        <ul>
+          <li>Managed about 65 night-shift associates. The shift held the top performance rating in Amazon’s EU23 zone.</li>
+          <li>Led the site’s adoption of Amazon’s internal AI tools: wrote the guide and trained 7 team leaders to check AI output against live data.</li>
+          <li>Automated the nightly figures with browser scripts, which saved the central team about 5 hours a week.</li>
+          <li>Wrote the 2026 quality report for Pick. Site leadership adopted every recommendation.</li>
+          <li>Co-designed a defect-reporting incentive, after which the shift placed 2nd in the network for quality in week 36.</li>
+          <li>Prepared the department’s stations for the ISO 45001 audit.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">Jul to Sep 2025</p>
+      <div>
+        <h4>Operations and logistics intern</h4>
+        <p class="at">Amazon NCL1, United Kingdom</p>
+        <ul>
+          <li>Decentralised the handling of damaged stock, which saved 20 labour hours a week, about £20,800 a year.</li>
+          <li>Built a performance-review tool in Excel and Python. With coaching, the lowest quartile raised its productivity by 27% in three weeks.</li>
+          <li>Ran Excel training that saved each team leader at least 4 hours a week.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">May to Jul 2025</p>
+      <div>
+        <h4>Administrative officer</h4>
+        <p class="at">Department for Work and Pensions, Sunderland</p>
+        <ul><li>Advised people by phone on Employment and Support Allowance, explained decisions and managed their cases.</li></ul>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">Apr 2024 to May 2026</p>
+      <div>
+        <h4>Customer service advisor</h4>
+        <p class="at">Nexus, operator of the Tyne and Wear Metro. Alongside the degree.</p>
+        <ul>
+          <li>Advised passengers across the whole Metro network for two years.</li>
+          <li>Managed crowds at rush hour and during disruptions.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">Oct 2024 to May 2026</p>
+      <div>
+        <h4>Global ambassador</h4>
+        <p class="at">Newcastle University. Alongside the degree.</p>
+        <ul><li>Ran study-abroad events and advised students one to one on their exchange options.</li></ul>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">Jul 2024 to May 2025</p>
+      <div>
+        <h4>Operations administrator</h4>
+        <p class="at">Breezemount / UCLS, home delivery for IKEA. Alongside the degree.</p>
+        <ul>
+          <li>Main contact for more than 40 drivers a shift, and for 50 or more customer enquiries and complaints a week.</li>
+          <li>Planned each shift in Excel, processed over 200 documents a month for audits and helped set up GDPR-compliant records.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Teaching</h3>
+    <div class="row">
+      <p class="when">Jun to Jul 2024</p>
+      <div>
+        <h4>Teaching intern</h4>
+        <p class="at">BWCET</p>
+        <ul>
+          <li>Wrote and taught STEM and Microsoft 365 lessons to classes aged 11 to 15.</li>
+          <li>Redesigned lesson content with the faculty and introduced new ways to get students taking part.</li>
+          <li>Ran mixed-ability classrooms, marked work and gave one-to-one support to students who were stuck.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Study</h3>
+    <div class="row">
+      <p class="when">2026 to 2029</p>
+      <div>
+        <h4>MSc Informatics, minor in Economics</h4>
+        <p class="at">University of Zurich. Expected 2029.</p>
+        <ul>
+          <li>Digital Government, Information Management, Enterprise IT Architectures, Public Debt Management.</li>
+          <li>In a team of six, planned the replacement of the case software used by Swiss cantonal social insurance offices.</li>
+          <li>Specified a Swiss climate-data website, chose a freelance supplier and managed delivery on a USD 100 budget.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">Jul 2026</p>
+      <div>
+        <h4>Summer Sustainability Camp</h4>
+        <p class="at">National University of Singapore. Team project for Universal Far East, £2,500 Global Opportunities Grant.</p>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">2023 to 2026</p>
+      <div>
+        <h4>BSc (Hons) Computer Science, First Class</h4>
+        <p class="at">Newcastle University</p>
+        <ul>
+          <li>Algorithm Design and Analysis, Foundations of Data Science, Computer Systems Design and Architectures, Security Programming.</li>
+          <li>Data Visualization and Visual Analytics, Software Systems Design and Implementation, and a Software Engineering Team Project.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">Jul to Aug 2024</p>
+      <div>
+        <h4>Summer school, Data Mining in R</h4>
+        <p class="at">Aarhus University. 10 ECTS, £1,500 Global Opportunities Grant.</p>
+      </div>
+    </div>
+
+    <h3>Smaller builds</h3>
+    <div class="row">
+      <p class="when">Dec 2026</p>
+      <div>
+        <h4>Where the flight delays went</h4>
+        <p class="at">Compares US flights in December 2019 and December 2020, when four in ten had disappeared. Parsing, aggregation and charts in Python’s standard library, with no dependencies.</p>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">Nov 2026</p>
+      <div>
+        <h4>Ask the bridge model</h4>
+        <p class="at">Turns a question in German or English into SQL over a bridge’s parts, shows the query behind each number and lists the parts with missing data. Python, DuckDB. The bridge is made up.</p>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">Nov 2026</p>
+      <div>
+        <h4>Operations research notebook</h4>
+        <p class="at">An interactive study page for linear programming, with a step-by-step simplex trainer, flashcards and a quiz. JavaScript, built with Claude.</p>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">Sep 2026</p>
+      <div>
+        <h4>Lecture notes</h4>
+        <p class="at">An offline pipeline from a recording to a timestamped transcript to study notes. Python, Whisper, Ollama.</p>
+      </div>
+    </div>
+    <div class="row">
+      <p class="when">2023 to 2024</p>
+      <div>
+        <h4>First programs</h4>
+        <p class="at">PageRank in Python, solved two ways. An object-oriented expense tracker in Java. A relational bus network database in SQL.</p>
+      </div>
+    </div>
+
+    <h3>The rest of me</h3>
+    <div class="row"><p class="when">Languages</p><div><p>English and Polish, both native. German at A2, aiming for B2 by May 2027.</p></div></div>
+    <div class="row"><p class="when">Tools</p><div><p>Advanced Excel, local language models, document search and speech-to-text. I read Python, SQL and R, and write code with AI tools.</p></div></div>
+    <div class="row"><p class="when">Member of</p><div><p>Fellow of the Royal Society of Arts since 2026. Student member of the Swiss Society of Administrative Sciences. ESTIEM Zurich. BETA policy debating. Before that, Financial Times student representative and Youth Parliament debates finalist.</p></div></div>
+    <div class="row"><p class="when">Off the clock</p><div><p>Railways and public transport, European history, chess, running and hiking. Strategy games, mostly Hearts of Iron IV and Cities: Skylines. Glider training starts in 2027.</p></div></div>
+  </section>
+</main>
+
+<footer id="contact">
+  <a class="mail" href="mailto:igor.reszczynski@gmail.com">igor.reszczynski<wbr>@gmail.com</a>
+  <div>
+    <div class="list">
+      <p><a href="https://github.com/IgorReszczynski">GitHub</a> <span aria-hidden="true">→</span> <a href="https://www.linkedin.com/in/reszczynski">LinkedIn</a> <span aria-hidden="true">→ null</span></p>
+      <p class="src">A linked list. I once asked an agent for a “LinkedIn list” and meant this.</p>
+    </div>
+    <button id="dive" type="button">Dive back down</button>
+  </div>
+  <p class="src" id="eggs">Three things are hidden on this page. One floats, one shines and one is broken. You have found <b>none so far</b>.</p>
+  <p class="src">The part about kelp having no roots is true. The <a href="https://www.nps.gov/subjects/oceans/kelp-forests.htm">US National Park Service</a> explains holdfasts. The kelp in Lake Zurich is not true, and neither are the otter and the whale.</p>
+</footer>
+
+<script src="forest.js"></script>
+<script src="sketches.js"></script>
+<script src="glass.js"></script>
+</body>
+</html>
