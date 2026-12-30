@@ -980,7 +980,7 @@ function stage(s, c) {
   const { cv } = c, w = cv.clientWidth, h = cv.clientHeight, d = min(devicePixelRatio || 1, 2.5), k = w / (ZOOM[c.i] || VIEW), css = getComputedStyle(s.f); if (!w || !h) return false;
   const W = round(w * d), H = round(h * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   s.cut = CUT[c.i] || 0; s.small = true; s.W = w / k; s.H = h / k + s.cut; s.d = d * k; s.k_ = k; s.bg = css.getPropertyValue('--bg').trim(); s.fg = css.getPropertyValue('--fg').trim();
-  s.l = s.r = s.x0 = (c.cv.className === 'mini' ? 14 : parseFloat(getComputedStyle(c.cv.parentNode).paddingLeft)) / k; const under = c.cv.nextElementSibling?.nextElementSibling; s.top = (c.cv.className === 'mini' ? 8 : under.offsetTop + under.offsetHeight + 8) / k; s.foot = 14; s.inTop = s.H + 90; s.over = s.held = false; s.stale = s.fresh = true;
+  s.l = s.r = s.x0 = (c.cv.className === 'mini' ? 14 : parseFloat(getComputedStyle(c.cv.parentNode).paddingLeft)) / k; const under = c.cv.nextElementSibling?.nextElementSibling; s.top = (c.cv.className === 'mini' ? 8 : under.offsetTop + under.offsetHeight + (s.f.className.includes('flute') && c.e.className.includes('tile') ? 13 : 8)) / k; s.foot = 14; s.inTop = s.H + 90; s.over = s.held = false; s.stale = s.fresh = true;
   const key = [W, H, s.top, s.cut].join(); if (s.key !== key) { s.key = key; s.cv.width = W; s.cv.height = H; s.k.size(); } return true;
 }
 function paint(s, c, dt, t) {
@@ -1015,7 +1015,9 @@ function touchUp(c, e) {
   const s = arts[c.i], p = plays.get(s); if (!p || p.c !== c || p.t < 1.4) return; const r = c.cv.getBoundingClientRect(); s.x = (e.clientX - r.left) / s.k_; s.y = (e.clientY - r.top) / s.k_; s.over = s.mouse = true; s.idle = 0; p.nap = 0; s.k.move && s.k.move();
 }
 function stroll() {
-  clearTimeout(wander); wander = setTimeout(stroll, 1500); if (motion.matches || document.hidden || !shown() || (!piled.matches && !walled())) return;
+  clearTimeout(wander); wander = setTimeout(stroll, 1500); if (motion.matches || document.hidden) return;
+  const deck = decks.find(d => d.on && d.e.getBoundingClientRect().bottom > 60 && d.e.getBoundingClientRect().top < innerHeight); if (deck) { if (plays.size > 2 || motion.matches || document.hidden) return; for (let n = 0; n < deck.tiles.length; n++) { const c = deck.tiles[deck.turn = ((deck.turn ?? -1) + 1) % deck.tiles.length]; if (c === over || plays.has(arts[c.i])) continue; play(c, 5.5); return; } return; }
+  if (!shown() || (!piled.matches && !walled())) return;
   const set = piled.matches ? minis : covers; if (plays.size > 2) return;
   for (let n = 0; n < set.length; n++) { const c = set[order[turn = (turn + 1) % order.length]]; if (c === over || !c.done || plays.has(arts[c.i]) || (piled.matches && (!c.seen || arts[c.i] === act))) continue; play(c, 5.5); return; }
 }
@@ -1077,4 +1079,379 @@ arts.forEach(s => { grow.observe(s.cv); eye.observe(s.cv); });
 document.fonts.load('60px "Dela Gothic One"', 'a').then(() => document.fonts.ready).then(() => arts.forEach(s => { s.W = 0; s.stale = true; s.wake(); })).catch(() => {});
 motion.addEventListener('change', wake);
 look();
+
+const tx = (s, n, w = 700) => sans(max(n, 11.5 / s.k_), w), disc = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function years(s) {
+  const { g } = s, A = 2023.55, B = 2027.3, NOW = 2026.98, seen = new Float32Array(12);
+  const D = [['Computer science, Newcastle', 2023.7, 2026.45, 0], ['MSc, Zurich', 2026.7, 2027.4, 0], ['Tyne and Wear Metro', 2024.25, 2026.4, 1], ['Council', 2026.7, 2027.4, 1], ['IKEA depot', 2024.5, 2025.37, 2], ['Amazon', 2025.5, 2025.74, 2, 1], ['Amazon', 2026.5, 2026.69, 2, -1], ['Study-abroad ambassador', 2024.75, 2026.4, 3], ['Singapore', 2026.5, 2026.6, 3, 1], ['Teaching', 2024.42, 2024.55, 4, -1], ['Aarhus', 2024.5, 2024.65, 4, 1], ['Benefits office', 2025.37, 2025.55, 4, 1]];
+  let q = A, top = A, h = 20, X = v => v, font = '', big = '', y0 = 0, ink = [];
+  return {
+    size() { X = v => s.l + (v - A) / (B - A) * (s.W - s.l); y0 = s.top + 4; h = (s.H - y0 - 26) / 5; font = tx(s, clamp(h * .5, 11, 15)); big = tx(s, 13); ink = D.map(d => wide(g, d[0], font)); },
+    open() { q = top = A; seen.fill(0); },
+    draw(dt, t) {
+      const aim = s.over ? clamp(A + (s.x - s.l) / (s.W - s.l) * (B - A), A + .15, NOW) : calm.matches ? 2025.15 : t < 3.4 ? A + (NOW - A) * soft(t / 3.4) : 2025.15; q = near(q, aim, s.over ? 14 : 5, dt); top = max(top, calm.matches ? B : t > 2.8 ? B : q + .1); let live = 0;
+      D.forEach((d, i) => {
+        const on = q >= d[1] && q < d[2]; live += on; seen[i] = near(seen[i], on ? 1 : 0, 12, dt); if (top <= d[1]) return;
+        const a = X(d[1]), b = X(min(d[2], top)), y = y0 + d[3] * h + h * .5, r = h * .4, e = min(r * 1.3, (b - a) / 2), w = calm.matches ? 0 : sin(t * 1.7 + i * 2) * 1.3;
+        g.beginPath(); g.moveTo(a, y + w); g.quadraticCurveTo(a + e * .4, y - r, a + e, y - r); g.lineTo(b - e, y - r); g.quadraticCurveTo(b - e * .4, y - r, b, y - w); g.quadraticCurveTo(b - e * .4, y + r, b - e, y + r); g.lineTo(a + e, y + r); g.quadraticCurveTo(a + e * .4, y + r, a, y + w);
+        g.fillStyle = C[2]; g.fill(); g.globalAlpha = seen[i]; g.fillStyle = C[4]; g.fill(); g.globalAlpha = 1;
+        if (i === 6 && seen[6] < .5 || i === 5 && seen[6] >= .5) return; const inside = !d[4], x = inside ? a + e * .8 : d[4] > 0 ? b + 5 : a - 5; if (inside && b - a < ink[i] + e) return;
+        write(g, d[0], x, y + h * .17, font, inside ? seen[i] > .5 ? C[0] : '#fdf6da' : seen[i] > .5 ? C[4] : C[3], d[4] < 0 ? 'right' : 'left');
+      });
+      for (let y = 2024; y < 2028; y++) write(g, y, X(y) + 4, s.H - 8, big, C[3]);
+      g.fillStyle = C[3]; for (let y = 2024; y < 2028; y++) g.fillRect(X(y), s.H - 20, 1.2, 20);
+      const m = floor((q % 1) * 12), say = `${MON[m]} ${floor(q)}: ${live} at once`, w = wide(g, say, big) + 16, x = clamp(X(q) - w / 2, s.l, s.W - w);
+      g.fillStyle = C[4]; g.fillRect(X(q) - .8, y0 - 4, 1.6, s.H - y0 - 14); g.fillRect(x, s.H - 23, w, 23); write(g, say, x + 8, s.H - 7, big, C[0]); return true;
+    }
+  };
+}
+
+function panes(s) {
+  const { g } = s, n = titles.length, w = new Float32Array(n), tone = [0, 1, 2, 3, 4, 3, 2, 1]; let q = 5, font = '';
+  return {
+    size() { font = show(max(13, 11.5 / s.k_)); },
+    draw(dt, t) {
+      q = near(q, s.over ? s.x / s.W * n : calm.matches ? 7.5 : n / 2 + n * .42 * sin(t * .9 - 1), s.over ? 10 : 6, dt); let sum = 0, x = 0;
+      for (let i = 0; i < n; i++) sum += w[i] = .55 + 3.6 * exp(-((i + .5 - q) ** 2) / 1.6);
+      for (let i = 0; i < n; i++) {
+        const a = w[i] / sum * s.W, y = s.top + (calm.matches ? 0 : 5 * sin(t * 2.2 - i * .5)), k = tone[i % 8]; g.fillStyle = C[k]; g.fillRect(x, y, a + .5, s.H - y); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x, y, 1.6, s.H - y); g.fillStyle = 'rgba(255,250,225,.2)'; g.fillRect(x + a * .74, y, a * .12, s.H - y);
+        if (a > 24) { g.save(); g.globalAlpha = clamp((a - 24) / 9); g.beginPath(); g.rect(x, y, a, s.H); g.clip(); g.translate(x + a / 2 - 5, y + 10); g.rotate(TAU / 4); write(g, titles[i], 0, 0, font, k > 2 ? C[0] : C[4]); g.restore(); } x += a;
+      } return true;
+    }
+  };
+}
+
+function soar(s) {
+  const { g } = s, T = 26, tail = new Float32Array(T * 2); let x = 0, y = 0, b = 0, first = true;
+  const hill = (base, amp, f, ph, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, s.H); for (let i = 0; i <= 24; i++) { const u = i / 24; g.lineTo(u * s.W, base - amp * (.5 + .5 * sin(u * f + ph)) - amp * .3 * sin(u * f * 2.3 + ph)); } g.lineTo(s.W, s.H); g.fill(); };
+  return {
+    size() { first = true; },
+    draw(dt, t) {
+      const H = s.H - s.top, W = s.W, ax = s.over ? s.x : W * (.5 + .34 * sin(t * .8)), ay = s.over ? s.y : s.top + H * (.22 + .13 * sin(t * 1.6)); if (first) { x = ax; y = ay; for (let i = 0; i < T; i++) { tail[i * 2] = x; tail[i * 2 + 1] = y; } first = false; }
+      const ox = x; x = near(x, ax, 3.2, dt); y = near(y, min(ay, s.H - H * .4), 3.2, dt); b = near(b, clamp((x - ox) / max(dt, .004) / 90, -1, 1), 5, dt);
+      g.fillStyle = C[4]; disc(g, W * .8, s.top + H * .3, H * .17); hill(s.H - H * .32, H * .2, 5, 1, '#7d8659'); hill(s.H - H * .2, H * .16, 7, 3.2, C[2]);
+      const v = s.H - H * .2, gap = 19; g.fillStyle = C[1]; g.fillRect(0, v, W, 5); for (let a = 4; a < W; a += gap) { g.beginPath(); g.moveTo(a - 2, v); g.lineTo(a - 2, s.H); g.lineTo(a + 3, s.H); g.lineTo(a + 3, v + 12); g.quadraticCurveTo(a + gap / 2 + .5, v + 2, a + gap - 2, v + 12); g.lineTo(a + gap - 2, v); g.fill(); }
+      const tr = (calm.matches ? .62 : (t * .16 + .3) % 1.3) * (W + 40); for (let i = 0; i < 4; i++) { g.fillStyle = i ? C[0] : C[4]; g.beginPath(); g.roundRect(tr - i * 21 - 19, v - 9, 19, 9, i ? 1.5 : [1.5, 6, 1.5, 1.5]); g.fill(); g.fillStyle = i ? C[4] : C[0]; for (let k = 0; k < 3; k++) g.fillRect(tr - i * 21 - 16 + k * 5, v - 7, 3, 2.6); }
+      tail.copyWithin(2, 0); tail[0] = x; tail[1] = y; g.lineWidth = 1.4; g.strokeStyle = C[2]; for (let i = 1; i < T; i++) { g.globalAlpha = .7 * (1 - i / T); g.beginPath(); g.moveTo(tail[i * 2 - 2], tail[i * 2 - 1]); g.lineTo(tail[i * 2], tail[i * 2 + 1]); g.stroke(); } g.globalAlpha = 1;
+      const f = b < 0 ? -1 : 1, span = 34; g.save(); g.translate(x, y); g.rotate(b * .16); g.fillStyle = C[0]; g.beginPath(); g.moveTo(-span, -5 - abs(b) * 4); g.quadraticCurveTo(0, -1, span, -5 - abs(b) * 4); g.quadraticCurveTo(0, 5, -span, -5 - abs(b) * 4); g.fill(); g.beginPath(); g.ellipse(f * 5, 1, 12, 3.4, 0, 0, TAU); g.fill(); g.fillRect(f > 0 ? -20 : 2, .2, 18, 1.8); g.fillRect(f > 0 ? -21 : 17, -8, 4, 9); g.fillStyle = C[4]; g.beginPath(); g.ellipse(f * 10, -.4, 3.6, 1.7, 0, 0, TAU); g.fill(); g.restore(); return true;
+    }
+  };
+}
+
+function modules(s) {
+  const { g } = s, N = ['Algorithm Design and Analysis', 'Foundations of Data Science', 'Computer Systems Design', 'Security Programming', 'Visual Analytics', 'Software Systems Design', 'Team Project'], n = N.length, w = new Float32Array(n), y = new Float32Array(n), hot = new Float32Array(n);
+  let order = [], i = 1, j = 1, wait = 0, font = '', h = 20, done = false, a = -1, b = -1;
+  const mix = () => { order = [0, 2, 5, 1, 3, 4, 6]; i = j = 1; done = false; wait = .5; }; mix();
+  return {
+    size() { h = (s.H - s.top - 8) / n; const fit = clamp(h * .62, 11, 14); font = sans(max(10.4 / s.k_, min(max(fit, 11.5 / s.k_), parseFloat(snug(g, N[0], 20, s.W - s.l - 16).split(' ')[1]))), 700); for (let k = 0; k < n; k++) w[k] = wide(g, N[k], font) + 14; order.forEach((k, p) => y[k] = s.top + p * h); },
+    open() { mix(); order.forEach((k, p) => y[k] = s.top + p * h); },
+    draw(dt, t) {
+      if (calm.matches) { order.sort((p, q) => w[p] - w[q]); done = true; a = b = -1; }
+      else if ((wait -= dt) < 0) {
+        if (done) mix(); else if (i >= n) { done = true; wait = 2.4; a = b = -1; }
+        else { a = order[j - 1]; b = order[j]; if (w[a] > w[b]) { order[j - 1] = b; order[j] = a; j--; if (!j) j = ++i; } else j = ++i; wait = .2; }
+      }
+      order.forEach((k, p) => {
+        const Y = s.top + p * h; y[k] = near(y[k], Y, 15, dt); const on = s.over ? s.y > Y && s.y < Y + h : done ? 1 : k === a || k === b; hot[k] = near(hot[k], on ? 1 : 0, 14, dt);
+        const grow = done && !calm.matches ? 1 + .04 * sin(t * 5 - p * .7) : 1, L = min((s.W - s.l) * .99, w[k] * grow + hot[k] * 8); g.fillStyle = C[1]; g.fillRect(0, y[k] + 1.5, s.l + L, h - 3); g.globalAlpha = hot[k]; g.fillStyle = C[4]; g.fillRect(0, y[k] + 1.5, s.l + L, h - 3); g.globalAlpha = 1;
+        write(g, N[k], s.l + hot[k] * 5, y[k] + h * .5 + 4.6, font, hot[k] > .5 ? C[0] : '#fdf6da');
+      }); return true;
+    }
+  };
+}
+
+function hands(s) {
+  const { g } = s, c = 7, r = 3, n = c * r, up = new Float32Array(n), want = new Uint8Array(n), glad = new Float32Array(n), X = new Float32Array(n), Y = new Float32Array(n); let x = 0, y = 0, next = 0, R = 7, set = false;
+  return {
+    size() { const w = (s.W - s.l * 2) / c, h = (s.H - s.top - 14) / r; R = min(w * .2, h * .17); for (let i = 0; i < n; i++) { X[i] = s.l + (i % c + .5) * w; Y[i] = s.top + 6 + (floor(i / c) + .66) * h; } if (!set) { x = s.W / 2; y = s.top; set = true; } want.fill(0); for (const i of [2, 8, 11, 19]) want[i] = 1; },
+    draw(dt, t) {
+      if ((next -= dt) < 0) { next = .32; const i = floor(random() * n); if (hypot(X[i] - x, Y[i] - y) > R * 6) want[i] = 1; }
+      let ax = x, ay = y, d = 1e9; if (s.over) { ax = s.x; ay = s.y; } else for (let i = 0; i < n; i++) if (want[i]) { const e = hypot(X[i] - x, Y[i] - y); if (e < d) { d = e; ax = X[i] + R * 2.1; ay = Y[i] - R; } }
+      if (!calm.matches) { x = near(x, ax, s.over ? 14 : 5, dt); y = near(y, ay, s.over ? 14 : 5, dt); }
+      for (let i = 0; i < n; i++) {
+        if (want[i] && !calm.matches && hypot(X[i] - x, Y[i] - y) < R * 3.2) { want[i] = 0; glad[i] = 1; } up[i] = near(up[i], want[i], 11, dt); glad[i] = max(0, glad[i] - dt * 1.3);
+        const a = X[i], b = Y[i], u = up[i], hop = glad[i] * abs(sin(glad[i] * 9)) * 4; if (glad[i] > 0) { g.globalAlpha = glad[i]; g.strokeStyle = C[4]; g.lineWidth = 3; g.beginPath(); g.arc(a, b - hop, R * (1.3 + (1 - glad[i]) * 1.6), 0, TAU); g.stroke(); g.globalAlpha = 1; }
+        g.strokeStyle = C[0]; g.lineWidth = R * .62; g.lineCap = 'round'; if (u > .05) { const s1 = sin(t * 9 + i) * u * R * .25; g.beginPath(); g.moveTo(a + R * 1.05, b + R * 1.5); g.lineTo(a + R * 1.25 + s1, b + R * 1.5 - u * R * 3.7); g.stroke(); }
+        g.fillStyle = C[0]; disc(g, a, b - hop, R); g.beginPath(); g.ellipse(a, b + R * 2.35 - hop * .4, R * 1.5, R * 1.25, 0, Math.PI, TAU); g.fill(); g.fillStyle = C[2]; g.fillRect(a - R * 2, b + R * 2.35, R * 4, 2.4);
+      }
+      g.lineCap = 'butt'; g.fillStyle = C[4]; disc(g, x, y - R * .6, R * 1.35); g.beginPath(); g.ellipse(x, y + R * 2.6, R * 1.9, R * 1.7, 0, Math.PI, TAU); g.fill(); return true;
+    }
+  };
+}
+
+function depot(s) {
+  const { g } = s, n = 40, S = 24, v = Array.from({ length: n }, (_, i) => ({ x: 0, y: 0, d: i % 4, p: 26 + hash(i) * 30, on: 0 })), DX = [1, 0, -1, 0], DY = [0, 1, 0, -1]; let x = 0, y = 0, next = 0, set = false, x0 = 0, y0 = 0, nx = 1, ny = 1;
+  return {
+    size() { nx = Math.ceil(s.W / S); ny = max(2, floor((s.H - s.top) / S)); x0 = (s.W - (nx - 1) * S) / 2; y0 = s.H - (ny - .5) * S; v.forEach((o, i) => { o.x = x0 + floor(hash(i + 50) * nx) * S; o.y = y0 + floor(hash(i + 90) * ny) * S; o.on = i % 9 ? 0 : 1; o.left = 0; }); if (!set) { set = true; x = s.W / 2; y = (s.top + s.H) / 2; } },
+    draw(dt, t) {
+      g.fillStyle = C[1]; for (let i = 0; i < nx; i++) g.fillRect(x0 + i * S - 4, y0 - 4, 8, s.H); for (let i = 0; i < ny; i++) g.fillRect(0, y0 + i * S - 4, s.W, 8);
+      x = near(x, s.over ? s.x : s.W / 2, 9, dt); y = near(y, s.over ? s.y : y0 + (ny - 1) * S / 2, 9, dt);
+      if ((next -= dt) < 0) { next = .17; let b = null, bd = 1e9; if (s.over) v.forEach(o => { const d = hypot(o.x - x, o.y - y) + o.on * 200; if (d < bd) { bd = d; b = o; } }); else b = v[floor(random() * n)]; b.on = 1; }
+      g.lineWidth = 1.5; g.strokeStyle = C[4]; for (const o of v) if (o.on > .02) { g.globalAlpha = min(1, o.on * 1.6); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + o.x) / 2, min(y, o.y) - 12, o.x, o.y); g.stroke(); } g.globalAlpha = 1;
+      v.forEach((o, i) => {
+        if (!calm.matches) { let go = min(dt, .04) * o.p; while (go > 0) { if (o.left <= 0) { const f = hash(i * 3 + floor(t * 7)), turn = f < .5 ? 0 : f < .75 ? 1 : 3; for (let k = 0; k < 4; k++) { const d = (o.d + turn + k) % 4, X = o.x + DX[d] * S, Y = o.y + DY[d] * S; if (k !== 2 && X > -2 && X < s.W + 2 && Y > y0 - 2 && Y < s.H) { o.d = d; break; } if (k === 3) o.d = (o.d + 2) % 4; } o.left = S; } const m = min(go, o.left); o.x += DX[o.d] * m; o.y += DY[o.d] * m; o.left -= m; go -= m; } }
+        o.on = max(0, o.on - dt * .8); const side = o.d % 2; g.fillStyle = o.on > .05 ? C[4] : C[3]; g.beginPath(); g.roundRect(o.x - (side ? 3.6 : 6), o.y - (side ? 6 : 3.6), side ? 7.2 : 12, side ? 12 : 7.2, 2); g.fill();
+      });
+      g.fillStyle = C[4]; g.fillRect(x - 11, y - 8, 22, 16); g.fillStyle = C[0]; g.fillRect(x - 8, y - 5, 16, 7); g.fillRect(x - 3, y + 3.4, 6, 2); return true;
+    }
+  };
+}
+
+function metro(s) {
+  const { g } = s, P = [[.02, .16, 'Airport'], [.18, .16], [.33, .24], [.36, .38], [.36, .52, 'Monument'], [.36, .66], [.46, .76], [.56, .78], [.86, .95, 'Sunderland'], [.68, .95], [.72, .7], [.95, .62], [.24, .52], [.5, .5], [.66, .46], [.84, .42], [.95, .3], [.88, .14, 'Whitley Bay'], [.68, .13], [.5, .15]], n = P.length, X = new Float32Array(n), Y = new Float32Array(n), crowd = Float32Array.from({ length: n }, (_, i) => 1 + hash(i) * 6);
+  const L = [[12, 4, 13, 14, 15, 16, 17, 18, 19, 2, 3, 4, 5, 6, 7, 10, 11], [0, 1, 2, 3, 4, 5, 6, 7, 9, 8]], cars = [0, 0, 0, 0, 0, 1, 1, 1].map((l, i) => ({ l, p: (i * .213) % 1 * 2, v: .1 + .012 * i })), len = L.map(() => [0]); let font = '';
+  const at = (l, d) => { const q = L[l], m = len[l]; let i = 1; while (i < m.length - 1 && m[i] < d) i++; const u = clamp((d - m[i - 1]) / (m[i] - m[i - 1])), a = q[i - 1], b = q[i]; return [lerp(X[a], X[b], u), lerp(Y[a], Y[b], u), Math.atan2(Y[b] - Y[a], X[b] - X[a])]; };
+  return {
+    size() { const w = s.W - s.l * 2 - 8, h = s.H - s.top - 8; P.forEach((p, i) => { X[i] = s.l + 4 + p[0] * w; Y[i] = s.top - 6 + p[1] * h; }); L.forEach((q, l) => { len[l] = [0]; for (let i = 1; i < q.length; i++) len[l].push(len[l][i - 1] + hypot(X[q[i]] - X[q[i - 1]], Y[q[i]] - Y[q[i - 1]])); }); font = tx(s, 11.5); },
+    draw(dt, t) {
+      g.lineJoin = 'round'; L.forEach((q, l) => { g.strokeStyle = l ? C[2] : C[3]; g.lineWidth = l ? 7 : 3; g.beginPath(); q.forEach((k, i) => g[i ? 'lineTo' : 'moveTo'](X[k], Y[k])); g.stroke(); });
+      for (let i = 0; i < n; i++) {
+        crowd[i] = min(9, crowd[i] + dt * (.5 + hash(i + 7) * .7)); const near_ = s.over && hypot(X[i] - s.x, Y[i] - s.y) < 26; if (near_) crowd[i] = max(0, crowd[i] - dt * 14);
+        g.fillStyle = near_ ? C[4] : C[1]; g.strokeStyle = C[4]; g.lineWidth = 1.8; g.beginPath(); g.arc(X[i], Y[i], near_ ? 6 : 4, 0, TAU); g.fill(); g.stroke();
+        g.fillStyle = C[4]; for (let k = 0; k < floor(crowd[i]); k++) { const a = k * 2.4 + i, d = 7.5 + k * .75; g.fillRect(X[i] + cos(a) * d - 1.2, Y[i] + sin(a) * d - 1.2, 2.4, 2.4); }
+      }
+      for (const o of cars) {
+        o.p = (o.p + (calm.matches ? 0 : dt * o.v * .5)) % 2; const m = len[o.l], d = (o.p > 1 ? 2 - o.p : o.p) * m[m.length - 1], [x, y, a] = at(o.l, d); for (let i = 0; i < n; i++) if (L[o.l].includes(i) && hypot(X[i] - x, Y[i] - y) < 9) crowd[i] = max(0, crowd[i] - dt * 22);
+        g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = C[0]; g.beginPath(); g.roundRect(-11, -4.6, 22, 9.2, 3); g.fill(); g.fillStyle = C[4]; g.beginPath(); g.roundRect(-9.6, -3.2, 19.2, 6.4, 2); g.fill(); g.fillStyle = C[1]; for (let k = -1; k < 2; k++) g.fillRect(k * 5.6 - 1.7, -1.5, 3.4, 3); g.restore();
+      }
+      P.forEach((p, i) => { if (p[2]) { const w = wide(g, p[2], font), x = clamp(X[i] - w / 2, s.l - 4, s.W - w - 6), y = Y[i] + (i === 4 ? 4 : i === 8 ? -11 : 19), X0 = i === 4 ? max(4, X[i] - w - 24) : x; g.fillStyle = C[1]; g.globalAlpha = .82; g.fillRect(X0 - 3, y - 10, w + 6, 13); g.globalAlpha = 1; write(g, p[2], X0, y, font, C[4]); } }); return true;
+    }
+  };
+}
+
+function floor65(s) {
+  const { g } = s, n = 65, glow = new Float32Array(n); let c = 12, r = 4, U = 17, x0 = 0, y1 = 0, px = 9, pr = 4.4, bots = [];
+  return {
+    size() { c = 13; U = (s.W - s.l * 2) / c; const people = 3, h = s.H - s.top; pr = U * .23; px = (s.W - s.l * 2) / 22; y1 = s.H - people * px * .86 - 2; r = max(2, floor((y1 - s.top - U * .7) / U)); x0 = s.l; bots = Array.from({ length: 11 }, (_, i) => ({ a: i * 5 % c, b: i * 3 % r, k: hash(i) * 3, go: floor(hash(i + 9) * c), v: .5 + hash(i + 3) * .3 })); for (let i = 0; i < n; i += 4) glow[i] = 1; },
+    draw(dt, t) {
+      const gone = new Set(bots.map(o => o.b * c + o.a)); g.fillStyle = C[2]; for (let i = 0; i < c * r; i++) if (!gone.has(i)) { const x = x0 + i % c * U, y = s.top + floor(i / c) * U, d = s.over ? hypot(x + U / 2 - s.x, y + U / 2 - s.y) : 99, m = d < 40 ? (40 - d) * .12 : 0; g.fillRect(x + 2 + m / 2, y + 2 + m / 2, U - 4 - m, U - 4 - m); }
+      g.fillStyle = C[3]; g.fillRect(x0, y1 - U * .42, s.W - s.l * 2, 2);
+      for (const o of bots) {
+        if (!calm.matches) o.k += dt * o.v * (s.over ? 1.7 : 1); if (o.k >= 3) { o.k = 0; o.a = floor(random() * c); o.b = floor(random() * r); o.go = clamp(round(s.over ? s.x / s.W * c + random() * 4 - 2 : random() * c), 0, c - 1); }
+        const hx = x0 + o.a * U, hy = s.top + o.b * U, wx = x0 + o.go * U, wy = y1 - U * 1.35, k = o.k, out_ = soft(k), across = soft(k - .75), home = soft((k - 1.9) / 1.1), x = lerp(lerp(hx, wx, across), hx, home), y = lerp(lerp(hy, wy, out_), hy, home);
+        if (k > 1.62 && k < 1.72) { const p = clamp(floor(o.go / c * 22) + floor(hash(o.a + floor(t)) * 3) * 22, 0, n - 1); glow[p] = 1; }
+        g.fillStyle = C[4]; g.fillRect(x + 1, y + 1, U - 2, U - 2); g.fillStyle = C[1]; for (let q = 0; q < 2; q++) g.fillRect(x + 3.4, y + U * (.28 + q * .3), U - 6.8, 1.6);
+      }
+      for (let i = 0; i < n; i++) { glow[i] = max(0, glow[i] - dt * .55); const x = x0 + (i % 22 + .5 + floor(i / 22) % 2 * .3) * px - 1, y = y1 + (floor(i / 22) + .4) * px * .86, k = glow[i]; g.fillStyle = C[3]; disc(g, x, y - k * 2.4, pr); if (k > .02) { g.globalAlpha = min(1, k * 2); g.fillStyle = C[4]; disc(g, x, y - k * 2.4, pr * 1.15); g.globalAlpha = 1; } } return true;
+    }
+  };
+}
+
+function belt(s) {
+  const { g } = s, n = 7, bad = i => i % 3 === 1, box = Array.from({ length: n }, (_, i) => ({ i, up: 0, hit: 0 })); let x = 0, gap = 40, off = 0, y = 0, z = 26, tags = 0, pop = 0;
+  return {
+    size() { gap = (s.W + 30) / (n - 1.2); z = min(gap * .66, (s.H - s.top) * .3); y = s.H - 20; },
+    draw(dt, t) {
+      off += calm.matches ? 0 : dt * 34; const sx = near(x, s.over ? s.x : calm.matches ? s.W * .6 : s.W * (.55 + .26 * sin(t * 1.3)), 9, dt); x = sx; pop = max(0, pop - dt * 2.4);
+      const tray = s.top + z * .5 + 4; g.fillStyle = C[1]; g.fillRect(0, y, s.W, s.H - y); g.fillStyle = C[3]; for (let i = -1; i < s.W / 16 + 1; i++) disc(g, i * 16 + off % 16, y + 10, 4.4); g.fillStyle = C[0]; g.fillRect(0, y - 1, s.W, 3);
+      g.globalAlpha = .26; g.fillStyle = C[4]; g.beginPath(); g.moveTo(sx - 6, s.top); g.lineTo(sx + 6, s.top); g.lineTo(sx + 26, y); g.lineTo(sx - 26, y); g.fill(); g.globalAlpha = 1;
+      for (const o of box) {
+        const raw = o.i * gap + off, lap = floor(raw / (n * gap)), px = raw % (n * gap) - gap * .5; if (o.lap !== lap) { o.lap = lap; o.up = o.hit = 0; } const id = o.i + lap * n, b = bad(id); if (b && !o.hit && abs(px - sx) < z * .5) { o.hit = 1; pop = 1; tags++; }
+        o.up = near(o.up, o.hit, 6, dt); const size = z * (.8 + hash(id) * .34), py = lerp(y - size - 1, tray, o.up), rot = o.up * sin(t * 5 + id) * .09; g.save(); g.translate(px, py + size / 2); g.rotate(rot); g.fillStyle = o.up > .4 ? C[4] : C[3]; g.fillRect(-size / 2, -size / 2, size, size); g.fillStyle = o.up > .4 ? C[3] : C[2]; g.fillRect(-size * .09, -size / 2, size * .18, size);
+        if (b) { g.strokeStyle = C[0]; g.lineWidth = 2; g.beginPath(); g.moveTo(size * .5, -size * .3); g.lineTo(size * .2, -size * .12); g.lineTo(size * .34, size * .06); g.lineTo(size * .06, size * .3); g.stroke(); } g.restore();
+      }
+      g.fillStyle = C[0]; g.beginPath(); g.roundRect(sx - 15, s.top - 6 + pop * 3, 30, 11, 3); g.fill(); g.fillStyle = pop > .05 ? '#fff6d2' : C[4]; g.fillRect(sx - 9, s.top + 2 + pop * 3, 18, 2.4); return true;
+    }
+  };
+}
+
+function quartile(s) {
+  const { g } = s, n = 64, v = Array.from({ length: n }, (_, i) => { const u = (i + .5) / n, z = log(u / (1 - u)) * .1; return .62 + z; }).sort((a, b) => a - b), P = new Float32Array(n * 2), low = n / 4; let wk = 0, X = q => q, base = 0, r = 4, big = '', small = '';
+  const pile = new Int8Array(60);
+  return {
+    size() { X = q => s.l + clamp((q - .14) / 1.02, 0, 1) * (s.W - s.l * 2); base = s.H - 24; r = min((s.W - s.l * 2) / 60, (base - s.top) / 22); r = max(r, 2.6); big = show(clamp((base - s.top) * .34, 20, 44)); small = tx(s, 12); P.fill(0); },
+    open() { wk = 0; },
+    draw(dt, t) {
+      wk = near(wk, s.over ? clamp((s.x - s.l) / (s.W - s.l * 2)) * 3 : calm.matches ? 3 : clamp((t - .5) / 1.05, 0, 3), s.over ? 12 : 8, dt); if (abs(wk - 3) < .01) wk = 3; const k = wk / 3; pile.fill(0);
+      const idx = v.map((q, i) => [i < low ? q * (1 + .27 * k) : q, i]).sort((a, b) => a[0] - b[0]);
+      for (const [q, i] of idx) { const bin = clamp(floor((X(q) - s.l) / (r * 2.25)), 0, 59), x = s.l + (bin + .5) * r * 2.25, y = base - 4 - (pile[bin]++ + .5) * r * 2.15; if (!P[i * 2]) { P[i * 2] = x; P[i * 2 + 1] = y; } P[i * 2] = near(P[i * 2], x, 13, dt); P[i * 2 + 1] = near(P[i * 2 + 1], y, 13, dt); g.fillStyle = i < low ? C[0] : C[3]; disc(g, P[i * 2], P[i * 2 + 1], i < low ? r * 1.12 : r); }
+      g.fillStyle = C[0]; g.fillRect(s.l, base, s.W - s.l * 2, 2); const w = (s.W - s.l * 2) / 3; for (let i = 0; i < 3; i++) { g.fillStyle = C[2]; g.globalAlpha = .35; g.fillRect(s.l + i * w, base + 5, w - 3, 14); g.globalAlpha = 1; g.fillStyle = C[0]; g.fillRect(s.l + i * w, base + 5, (w - 3) * clamp(wk - i), 14); write(g, `week ${i + 1}`, s.l + i * w + 5, base + 16.4, small, wk - i > .5 ? C[4] : C[0]); }
+      write(g, wk > 2.96 ? '+27%' : `Week ${floor(wk) + 1}`, s.l, s.top + clamp((base - s.top) * .34, 20, 44) * .82, big, C[0]); return true;
+    }
+  };
+}
+
+function weeks(s) {
+  const { g } = s, n = 52, c = 13; let q = 0, big = '', small = '', fs = 30, u = 14, y0 = 0, last = -1, text = '';
+  return {
+    size() { fs = clamp((s.H - s.top) * .28, 20, 50); fs *= min(1, (s.W - s.l * 2) * .72 / wide(g, '£20,800', show(fs))); big = show(fs); small = tx(s, 12); u = (s.W - s.l * 2) / c; y0 = s.top + fs + 10; },
+    open() { q = 0; },
+    draw(dt, t) {
+      const h = (s.H - y0 - 10) / 4; let aim = calm.matches ? n : clamp((t - .3) / 2.6) * n; if (s.over && s.y > y0 - 8) aim = floor(clamp((s.y - y0) / h, 0, 3.99)) * c + clamp((s.x - s.l) / u, 0, c); q = near(q, aim, 12, dt); if (abs(q - aim) < .04) q = aim; const w = round(q); if (w !== last) { last = w; text = money(w * 400); }
+      for (let i = 0; i < n; i++) { const x = s.l + i % c * u, y = y0 + floor(i / c) * h, f = clamp(q - i), k = 1 + .5 * (f > 0 && f < 1 ? 1 : 0); g.fillStyle = C[2]; g.fillRect(x, y, u - 2.4, h - 2.4); if (f > 0) { const e = (h - 2.4) * f; g.fillStyle = C[4]; g.fillRect(x, y + h - 2.4 - e, u - 2.4, e); g.fillStyle = C[3]; for (let j = 1; j < 5; j++) if (e > j * (h - 2.4) / 5) g.fillRect(x, y + (h - 2.4) * (1 - j / 5), u - 2.4, 1.2 * k); } }
+      write(g, text, s.l, s.top + fs * .8, big, C[4]); g.font = big; const m = g.measureText(text).width, note = w === 1 ? '1 week' : `${w} weeks`; if (s.W - s.l * 2 - m > wide(g, note, small) + 10) write(g, note, s.W - s.l, s.top + fs * .8, small, C[3], 'right'); return true;
+    }
+  };
+}
+
+function nightly(s) {
+  const { g } = s, c = 6; let r = 6, q = 0, w = 30, h = 14, R = 26, cx = 0, cy = 0;
+  return {
+    size() { const H = s.H - s.top - 12; R = min(H * .32, (s.W - s.l * 2) * .16); cx = s.W - s.l - R; cy = s.top + R + 4; r = max(4, floor(H / 17)); h = H / r; w = (s.W - s.l * 2 - R * 2 - 16) / c; },
+    open() { q = 0; },
+    draw(dt, t) {
+      const n = r * c; let aim = calm.matches ? n : (t * 11) % (n + 16); if (s.over) aim = clamp(floor((s.y - s.top) / h), 0, r - 1) * c + clamp((s.x - s.l) / w, 0, c); if (aim < q - n * .6) q = 0; q = near(q, aim, 14, dt);
+      for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) {
+        const x = s.l + i * w, y = s.top + j * h, f = clamp(q - (j * c + i)), v = .25 + .7 * hash(j * 7 + i * 13); g.fillStyle = C[1]; g.fillRect(x, y, w - 2.4, h - 2.4); if (!f) continue; if (!i) { g.fillStyle = C[3]; g.fillRect(x + 3, y + h * .28, (w - 9) * f * (.6 + .4 * v), h * .3); } else { g.fillStyle = f < 1 ? C[4] : v > .8 ? C[4] : C[2]; g.fillRect(x, y, (w - 2.4) * v * f, h - 2.4); }
+      }
+      const k = clamp(q / n), k2 = floor(min(q, n - .01)); if (q < n) { g.strokeStyle = C[4]; g.lineWidth = 2; g.strokeRect(s.l + k2 % c * w - 1, s.top + floor(k2 / c) * h - 1, w - .4, h - .4); }
+      g.fillStyle = C[1]; disc(g, cx, cy, R); g.strokeStyle = C[3]; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke(); g.fillStyle = C[3]; for (let i = 0; i < 12; i++) disc(g, cx + sin(i * TAU / 12) * R * .82, cy - cos(i * TAU / 12) * R * .82, i % 3 ? 1.1 : 2); const hr = 7 + k * 10; for (const [a, l, wd] of [[hr / 12, .5, 3.4], [hr, .72, 2]]) { g.strokeStyle = C[4]; g.lineWidth = wd; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + sin(a * TAU) * R * l, cy - cos(a * TAU) * R * l); g.stroke(); } g.lineCap = 'butt';
+      const by = cy + R + 10, bh = s.H - 12 - by; if (bh > 14) for (let i = 0; i < 6; i++) { const e = clamp(k * 7 - i) * bh * (.35 + .6 * hash(i + 31)); g.fillStyle = i === 5 ? C[4] : C[3]; g.fillRect(cx - R + i * R / 3, s.H - 12 - e, R / 3 - 2.4, e); } return true;
+    }
+  };
+}
+
+function checks(s) {
+  const { g } = s, n = 7, live = new Float32Array(n), said = new Float32Array(n), shown = new Float32Array(n), ok = new Float32Array(n); let q = -1, was = -1, w = 30, y1 = 0, top = 0, R = 6, round_ = 0;
+  const deal = () => { round_++; for (let i = 0; i < n; i++) { live[i] = .38 + .55 * hash(i + round_ * 9); said[i] = hash(i * 3 + round_) > .52 ? live[i] : clamp(live[i] + (hash(i + round_) > .5 ? .3 : -.3), .16, 1); shown[i] = said[i]; ok[i] = 0; } };
+  deal();
+  return {
+    size() { w = (s.W - s.l * 2) / n; R = min(w * .24, 8); y1 = s.H - R * 3.6; top = s.top + 8; },
+    open() { deal(); q = was = -1; },
+    draw(dt, t) {
+      if (calm.matches) q = n; else if (s.over) q = clamp((s.x - s.l) / w, 0, n - .01); else { q += dt * 2.1; if (q > n + 3) { deal(); q = was = -1; } } const at = floor(q); if (at !== was && at >= 0 && at < n) { was = at; ok[at] = 1; } if (calm.matches) ok.fill(1);
+      for (let i = 0; i < n; i++) {
+        const x = s.l + i * w, H = y1 - top, done = ok[i] > 0, wrong = abs(said[i] - live[i]) > .02; shown[i] = near(shown[i], done ? live[i] : said[i], 9, dt); if (done && ok[i] < 9) ok[i] += dt;
+        g.fillStyle = done ? C[1] : C[2]; g.fillRect(x + 2, y1 - H * live[i], w * .4 - 2, H * live[i]); g.fillStyle = done ? C[0] : 'rgba(8,19,15,.35)'; g.fillRect(x + 1 + w * .42, y1 - H * shown[i], w * .4, H * shown[i]); if (!done) { g.strokeStyle = C[0]; g.lineWidth = 1.4; g.setLineDash([3, 3]); g.strokeRect(x + 1.7 + w * .42, y1 - H * shown[i], w * .4 - 1.4, H * shown[i]); g.setLineDash([]); }
+        const cx = x + w * .42, on = at === i && !calm.matches; g.fillStyle = C[0]; disc(g, cx, y1 + R * 1.35 - (on ? 2 : 0), R * .72); g.beginPath(); g.ellipse(cx, y1 + R * 3.6, R * 1.15, R * 1.3, 0, Math.PI, TAU); g.fill();
+        if (done) { const y = y1 - H * max(live[i], shown[i]) - 12, p = out(ok[i] - 1 + .2); g.strokeStyle = C[0]; g.lineWidth = 2.6; g.globalAlpha = calm.matches ? 1 : clamp((ok[i] - 1) * 6); g.beginPath(); if (wrong && ok[i] < 1.6 && !calm.matches) { g.moveTo(cx - 4, y - 4); g.lineTo(cx + 4, y + 4); g.moveTo(cx + 4, y - 4); g.lineTo(cx - 4, y + 4); } else { g.moveTo(cx - 5, y); g.lineTo(cx - 1.5, y + 4); g.lineTo(cx + 6, y - 5); } g.stroke(); g.globalAlpha = 1; }
+      } return true;
+    }
+  };
+}
+
+const LAND = '000000000809012924602484a080801234026e00c048083023270062cccc098917213f676635e5b7b8f7f75edefedfd9fbdb6f6fef7facadd7f7b7f7f7dedacbdb597bbf7f65edecac959fb3b2337e6e4acdd959593337a566ec8c9c9b9312b37eee4fccc909f93337a7e7e4ccdc9b9393737e6e4fcdc969b93737a7e6e4dcde9b9353727e6e4fc9c9a9393737a7e4e4dcde9b9353727a6e67cdc9a9393737a6e6e4dc8c8b93d37272664dc9c989391323a7e4f4dc8a8391137a6e6e4dc9c9893517272664d48c9a8393137a664c4ec989093513262664d49c988113137a664e4cc8c909193326a664c48c8e9193523a764c4dc88909153326a464f4889a9113523a624c49c8e929153726a464d48c929353527a6a4c49c9a9293537a6a4e41498929352527a4a4c49c929213537a4a4e4149a929252523a0a4949c929213505a4a4e41492928252522a4a4941c929251525a4a0c49492928252582a6a49410929253414a4a0c0949292025358284a49418929251404a6a0c090929202525828084d410121251404a4a0f0109a9202425828084d41012825250486a090109a9202415808080d41612825240482a09010928202405848080141212025040482a0b010120a02405848280901212025251582a29010121a02404a4828010521a025251480829050120a8240494828010501a025251480829054120a0240494828000501a0a0051400828454500a0200410828000501a8a0051400828450500a0201510a28000501a8a0041502a20450100a0241510a28044500a0a0041402a22454500a0041510a28244500a0a8041012a22454540a0841411a20240500a8a80410128200545c0a0841411820260504a0a80410128200705c8a0841411820260504a0a8041012a20054480a0841410820260500a0a0041092820050480a0041410820240500a0a0041092820050480a8041411822250500a080041582820050480a0041411822050500a8800415828220545a0a804111182a050500a880041182222054120a804111182a050440a880041182222054128a8041111822054440a8200511822220540a888041501a22054440a8200511822024540a888041501a22054040a80c1111822024540a808041101222054040a8041111822024540a808041103222054040a8041101822024440a80804110320205404888041101820064040a008001002202050048080410010200400408008000002002040080000010010200400408008000002002040080000010010000402000000100002000000080000000010000402000000100002002000080000000000000400000000100000000020080000000020000000000000100000004000080000000020000000000000100000004000000000000020000000000000000000004000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004040000921012424a44484909292525a7a4b4b69e92d2db5e5a4fcfe9f97f3fb7e7edfcbebf97dbfb7e7f7fefffefff';
+function globe(s) {
+  const { g } = s, N = 9000, pts = []; for (let i = 0; i < N; i++) if (parseInt(LAND[i >> 2], 16) >> (i & 3) & 1) { const z = 1 - 2 * (i + .5) / N, r = sqrt(1 - z * z), a = i * 2.399963229; pts.push(r * cos(a), r * sin(a), z); }
+  const vec = (la, lo) => { la *= TAU / 360; lo *= TAU / 360; return [cos(la) * cos(lo), cos(la) * sin(lo), sin(la)]; }, T = [['Newcastle', 54.98, -1.61, 1], ['Aarhus', 56.16, 10.2, 1], ['Brussels', 50.85, 4.35, 1], ['Strasbourg', 48.57, 7.75, 1], ['Singapore', 1.35, 103.82, 1], ['Zurich', 47.37, 8.54, 1]].map(c => [...c, vec(c[1], c[2])]);
+  let lon = 4, lat = 42, leg = 0, R = 90, zoom = 2, cx = 0, cy = 0, font = '';
+  const slerp = (a, b, k) => { const d = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1)); if (d < 1e-4) return a; const p = sin((1 - k) * d) / sin(d), q = sin(k * d) / sin(d), up = 1 + .09 * d * sin(k * Math.PI); return [0, 1, 2].map(i => (a[i] * p + b[i] * q) * up); };
+  return {
+    size() { R = min(s.W * .5, (s.H - s.top) * .5) * .96; cx = s.W / 2; cy = s.top + (s.H - s.top) / 2; font = tx(s, 13); },
+    open() { leg = 0; },
+    draw(dt, t) {
+      leg = calm.matches || s.over ? 4.999 : (t / 1.9) % (T.length + .3); const i = min(T.length - 2, floor(leg)), k = soft((leg - i) * 1.15), far = i >= 3 && leg < 5.3 ? 1 : 0, p = slerp(T[i][4], T[i + 1][4], k), la = Math.asin(clamp(p[2], -1, 1)) * 360 / TAU, lo = Math.atan2(p[1], p[0]) * 360 / TAU;
+      zoom = near(zoom, calm.matches || s.over ? 1 : far ? 1.02 : s.H > s.W * 1.3 ? 2.3 : 1.9, 2.6, dt); if (s.over) { lon = near(lon, 40 + (s.x - cx) / s.W * 260, 5, dt); lat = near(lat, clamp((cy - s.y) / s.H * 130 + 20, -60, 75), 5, dt); } else { const d = ((lo - lon + 540) % 360) - 180; lon += d * (1 - exp(-3.4 * dt)); lat = near(lat, la * .85, 3.4, dt); } if (calm.matches) { lon = 48; lat = 28; }
+      const a = lon * TAU / 360, b = lat * TAU / 360, ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b), Z = R * zoom, see = (x, y, z) => { const u = x * ca + y * sa; return [cx + (y * ca - x * sa) * Z, cy - (z * cb - u * sb) * Z, u * cb + z * sb]; };
+      g.save(); g.beginPath(); g.rect(0, s.top - 4, s.W, s.H); g.clip(); g.fillStyle = C[1]; disc(g, cx, cy, Z); g.strokeStyle = C[2]; g.lineWidth = 1.4; g.beginPath(); g.arc(cx, cy, Z, 0, TAU); g.stroke();
+      const e = .82 * sqrt(Z / 90); g.fillStyle = C[3]; for (let q = 0; q < pts.length; q += 3) { const x = pts[q], y = pts[q + 1], z = pts[q + 2], u = x * ca + y * sa, d = u * cb + z * sb; if (d < .04) continue; const X = cx + (y * ca - x * sa) * Z, Y = cy - (z * cb - u * sb) * Z, m = e * (.45 + .75 * d); if (X > -4 && X < s.W + 4 && Y > s.top - 8 && Y < s.H + 4) g.fillRect(X - m, Y - m, m * 2, m * 2); }
+      g.strokeStyle = C[4]; g.lineWidth = 2.2; g.lineJoin = 'round'; for (let q = 0; q <= i; q++) { const end = q < i ? 1 : k; g.globalAlpha = q < i ? .55 : 1; g.beginPath(); let pen = false; for (let m = 0; m <= 26; m++) { const v = see(...slerp(T[q][4], T[q + 1][4], m / 26 * end)); if (v[2] < -.05) { pen = false; continue; } g[pen ? 'lineTo' : 'moveTo'](v[0], v[1]); pen = true; } g.stroke(); } g.globalAlpha = 1;
+      const boxes = []; [...T.keys()].sort((x, y) => (y === i + (k > .5)) - (x === i + (k > .5))).forEach(q => { const v = see(...T[q][4]); if (v[2] < .05 || q > i + 1) return; const on = q === i + (k > .5 ? 1 : 0); g.fillStyle = C[4]; disc(g, v[0], v[1], on ? 5 : 3.4); g.fillStyle = C[1]; disc(g, v[0], v[1], 1.6); const w = wide(g, T[q][0], font), x = clamp(v[0] - w / 2, 6, s.W - w - 6), y = v[1] - 10; if (boxes.some(o => x < o[0] + o[2] + 4 && x + w + 4 > o[0] && abs(y - o[1]) < 17)) return; boxes.push([x, y, w]); g.globalAlpha = on ? 1 : .8; g.fillStyle = on ? C[4] : C[0]; g.fillRect(x - 4, y - 12, w + 8, 16); g.globalAlpha = 1; write(g, T[q][0], x, y, font, on ? C[0] : C[4]); });
+      g.restore(); return true;
+    }
+  };
+}
+
+function cluster(s) {
+  const { g } = s, n = 96, K = 3, P = new Float32Array(n * 2), own = new Uint8Array(n), c = new Float32Array(K * 2), go = new Float32Array(K * 2), tone = [C[0], C[2], '#fdf6da']; let wait = 0, seed = 1, steps = 0;
+  const deal = () => { seed++; steps = 0; for (let i = 0; i < n; i++) { const k = i % 3, a = hash(i + seed * 7) * TAU, r = sqrt(-log(1 - hash(i * 2 + seed) * .93)) * .105; P[i * 2] = clamp([.22, .55, .82][k] + cos(a) * r * 1.1, .02, .98); P[i * 2 + 1] = clamp([.62, .26, .7][(k + seed) % 3] + sin(a) * r * 1.5, .03, .97); } for (let k = 0; k < K; k++) { c[k * 2] = go[k * 2] = .3 + .2 * k; c[k * 2 + 1] = go[k * 2 + 1] = .5; } };
+  const step = () => { const S = new Float32Array(K * 3); for (let i = 0; i < n; i++) { let b = 0, bd = 9; for (let k = 0; k < K; k++) { const d = (P[i * 2] - go[k * 2]) ** 2 + (P[i * 2 + 1] - go[k * 2 + 1]) ** 2; if (d < bd) { bd = d; b = k; } } own[i] = b; S[b * 3] += P[i * 2]; S[b * 3 + 1] += P[i * 2 + 1]; S[b * 3 + 2]++; } for (let k = 0; k < K; k++) if (S[k * 3 + 2]) { go[k * 2] = S[k * 3] / S[k * 3 + 2]; go[k * 2 + 1] = S[k * 3 + 1] / S[k * 3 + 2]; } };
+  deal();
+  return {
+    size() { }, open() { deal(); wait = .5; },
+    draw(dt, t) {
+      const W = s.W - 16, H = s.H - s.top - 12, X = u => 8 + u * W, Y = v => s.top + 2 + v * H; if (calm.matches) { for (let i = 0; i < 12; i++) step(); c.set(go); }
+      if (s.over) { step(); go[0] = clamp((s.x - 8) / W); go[1] = clamp((s.y - s.top) / H); steps = 0; } else if ((wait -= dt) < 0) { wait = .55; if (++steps > 9) deal(); else step(); }
+      for (let q = 0; q < K * 2; q++) c[q] = near(c[q], go[q], s.over && q < 2 ? 22 : 7, dt); g.lineWidth = 1; for (let i = 0; i < n; i++) { const k = own[i], x = X(P[i * 2]), y = Y(P[i * 2 + 1]); g.globalAlpha = .28; g.strokeStyle = tone[k]; g.beginPath(); g.moveTo(X(c[k * 2]), Y(c[k * 2 + 1])); g.lineTo(x, y); g.stroke(); g.globalAlpha = 1; g.fillStyle = tone[k]; disc(g, x, y, 3.7); }
+      for (let k = 0; k < K; k++) { const x = X(c[k * 2]), y = Y(c[k * 2 + 1]); g.fillStyle = tone[k]; g.fillRect(x - 9, y - 9, 18, 18); g.fillStyle = k === 2 ? C[0] : '#fdf6da'; g.fillRect(x - 5, y - 1.3, 10, 2.6); g.fillRect(x - 1.3, y - 5, 2.6, 10); } return true;
+    }
+  };
+}
+
+function lamps(s) {
+  const { g } = s, n = 8, walk = Array.from({ length: n }, (_, i) => ({ f: i, p: hash(i + 2), d: hash(i) > .5 ? 1 : -1 })), lit = new Float32Array(400); let c = 9, r = 6, w = 20, h = 16, x0 = 0, y0 = 0, save = .5, font = '';
+  return {
+    size() { const H = s.H - s.top; font = tx(s, 12); r = max(3, round((H - 30) / 19)); h = (H - 30) / r; c = 11; w = (s.W - s.l * 2) / c; x0 = s.l; y0 = s.top; lit.fill(0); },
+    draw(dt, t) {
+      let on = 0; for (const o of walk) { if (!calm.matches) { o.p += o.d * dt * (.09 + .05 * hash(o.f + 5)); if (o.p > .97 || o.p < .03) { o.d *= -1; o.p = clamp(o.p, .03, .97); } } }
+      for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) {
+        const x = x0 + (i + .5) * w, y = y0 + (j + .5) * h; let a = 0; for (const o of walk) if (o.f % r === j) a = max(a, 1 - abs(x0 + o.p * c * w - x) / (w * 1.7)); if (s.over) a = max(a, 1 - hypot(s.x - x, (s.y - y) * 1.2) / (w * 2.2)); a = clamp(a * 1.7); const k = j * c + i; lit[k] = near(lit[k], a, a > lit[k] ? 16 : 3, dt); on += lit[k] / (r * c);
+        g.fillStyle = C[0]; g.fillRect(x - w / 2 + 1.2, y - h / 2 + 1.2, w - 2.4, h - 2.4); g.globalAlpha = lit[k]; g.fillStyle = C[4]; g.fillRect(x - w / 2 + 1.2, y - h / 2 + 1.2, w - 2.4, h - 2.4); g.globalAlpha = 1;
+      }
+      for (const o of walk) { const x = x0 + o.p * c * w, y = y0 + (o.f % r + 1) * h - 2; g.fillStyle = C[1]; disc(g, x, y - h * .56, h * .13); g.beginPath(); g.roundRect(x - h * .12, y - h * .42, h * .24, h * .42, 1); g.fill(); }
+      save = near(save, 1 - on, 3, dt); const y = s.H - 22, W = s.W - s.l * 2; g.fillStyle = C[2]; g.fillRect(s.l, y, W, 16); g.fillStyle = C[3]; g.fillRect(s.l, y, W * (1 - save), 16); const a = 'used', b = 'saved for the tenant'; if (W * (1 - save) > wide(g, a, font) + 10) write(g, a, s.l + 5, y + 12.4, font, C[0]); write(g, b, s.l + W - 5, y + 12.4, font, '#fdf6da', 'right'); return true;
+    }
+  };
+}
+
+function seats(s) {
+  const { g } = s, P = [], v = [], u = []; let r = 5, font = '', swing = 0, cx = 0, cy = 0;
+  return {
+    size() { const H = s.H - s.top - 6, R = min((s.W - s.l * 2) / 2, H); cx = s.W / 2; cy = s.top + (H + R) / 2 + 2; r = R * .037; const fs = R * .3; font = show(fs * min(1, R * .62 / wide(g, '88:88', show(fs)))); P.length = v.length = u.length = 0; for (let k = 0; k < 7; k++) { const q = R * (.42 + k * .093) - r, n = round(q * Math.PI / (r * 2.75)); for (let i = 0; i < n; i++) { const a = Math.PI * (1 - i / (n - 1)); P.push(cx + cos(a) * q, cy - sin(a) * q - r, a); v.push(a > 1.62 ? 1 : 0); u.push(0); } } },
+    draw(dt, t) {
+      swing = near(swing, .5 + (calm.matches ? .06 : .17 * sin(t * 1.1)), 4, dt); let yes = 0; const n = v.length; for (let i = 0; i < n; i++) {
+        const x = P[i * 3], y = P[i * 3 + 1], a = P[i * 3 + 2], d = s.over ? hypot(x - s.x, y - s.y) : 1e3; let aim = a / Math.PI + (hash(i) - .5) * .16 > 1 - swing ? 1 : 0; if (d < r * 11) aim = 1; const was = v[i]; v[i] = near(was, aim, 9, dt); u[i] = max(near(u[i], 0, 5, dt), abs(v[i] - was) > .05 ? 1 : 0); yes += v[i] > .5; g.fillStyle = C[2]; disc(g, x, y - u[i] * r, r * (1 + u[i] * .3)); if (v[i] > .02) { g.globalAlpha = v[i]; g.fillStyle = C[4]; disc(g, x, y - u[i] * r, r * (1 + u[i] * .3)); g.globalAlpha = 1; }
+      }
+      write(g, `${yes}:${n - yes}`, cx, cy - 2, font, C[4], 'center'); return true;
+    }
+  };
+}
+
+function layers(s) {
+  const { g } = s, N = ['Digital Government', 'Information Management', 'Enterprise IT Architectures', 'Public Debt Management'], up = new Float32Array(4), bits = Array.from({ length: 9 }, (_, i) => ({ x: .12 + .76 * hash(i + 4), p: hash(i + 1) * 4, v: (.5 + hash(i) * .6) * (i % 2 ? 1 : -1) })); let h = 20, d = 14, font = '', gap = 30;
+  return {
+    size() { const H = s.H - s.top - 6; d = clamp(H * .085, 7, 16); gap = (H - d) / 4; h = gap * .56; font = sans(max(10.6 / s.k_, parseFloat(snug(g, N[2], 14, s.W - s.l * 2 - d - 14).split(' ')[1])), 700); },
+    draw(dt, t) {
+      const L = s.l, W = s.W - s.l * 2 - d, yy = i => s.top + d + 2 + i * gap - up[i] * 4;
+      for (let i = 0; i < 4; i++) up[i] = near(up[i], s.over ? (s.y > s.top + i * gap && s.y < s.top + (i + 1) * gap ? 1 : 0) : calm.matches ? 0 : max(0, sin(t * 2.2 - i * 1.1)) ** 3, 12, dt);
+      for (const b of bits) { if (!calm.matches) b.p = (b.p + dt * b.v + 4) % 4; const x = L + d / 2 + b.x * W, y = s.top + d + 2 + b.p * gap; g.fillStyle = C[4]; g.fillRect(x - 1.4, y - 8, 2.8, 16); }
+      for (let i = 0; i < 4; i++) { const y = yy(i), on = up[i] > .4, x = L + up[i] * 3; g.fillStyle = on ? '#fff6d2' : C[2]; g.beginPath(); g.moveTo(x, y); g.lineTo(x + d, y - d); g.lineTo(x + W + d, y - d); g.lineTo(x + W, y); g.fill(); g.fillStyle = on ? C[3] : C[0]; g.beginPath(); g.moveTo(x + W, y); g.lineTo(x + W + d, y - d); g.lineTo(x + W + d, y - d + h); g.lineTo(x + W, y + h); g.fill(); g.fillStyle = on ? C[4] : C[1]; g.fillRect(x, y, W, h); write(g, N[i], x + 8, y + h * .5 + 4.8, font, on ? C[0] : '#fdf6da'); }
+      return true;
+    }
+  };
+}
+
+function genders(s) {
+  const { g } = s, W = [['Zug', 0], ['Brücke', 1], ['Wasser', 2], ['Berg', 0], ['Stadt', 1], ['Gleis', 2], ['See', 0], ['Uhr', 1], ['Glas', 2], ['Fisch', 0], ['Alge', 1], ['Boot', 2]], A = ['der', 'die', 'das'], fall = []; let next = 0, k = 0, big = '', font = '', w = 70, y1 = 0, y2 = 0; const hit = new Float32Array(3);
+  const drop = y => { const [name, bin] = W[k++ % W.length]; fall.push({ name, bin, x: s.W * (.2 + .6 * hash(k)), y, a: 0 }); };
+  return {
+    size() { font = tx(s, 14); big = show(clamp((s.H - s.top) * .15, 15, 28)); w = (s.W - s.l * 2) / 3; y2 = s.H - 26; y1 = y2 - clamp((s.H - s.top) * .24, 22, 46); fall.length = 0; for (let i = 0; i < 3; i++) drop(s.top + 16 + i * (y1 - s.top) * .26); },
+    draw(dt, t) {
+      if (!calm.matches && (next -= dt) < 0) { next = s.over ? .45 : .75; drop(s.top + 7); }
+      for (let i = 0; i < 3; i++) { hit[i] = max(0, hit[i] - dt * 2); const x = s.l + i * w; g.fillStyle = C[1]; g.fillRect(x + 1.5, y1 + hit[i] * 3, w - 3, y2 - y1 - 5); if (hit[i]) { g.globalAlpha = hit[i]; g.fillStyle = C[0]; g.fillRect(x + 1.5, y1 + hit[i] * 3, w - 3, y2 - y1 - 5); g.globalAlpha = 1; } write(g, A[i], x + w / 2, (y1 + y2) / 2 + 3 + hit[i] * 3, big, C[4], 'center'); }
+      for (let i = fall.length - 1; i >= 0; i--) { const f = fall[i], tx_ = s.l + (f.bin + .5) * w; if (!calm.matches) { f.y += dt * (26 + (f.y - s.top) * .9); f.x = near(f.x, tx_, 1.1 + (f.y - s.top) / (y1 - s.top) * 5, dt); f.a += dt; if (s.over && hypot(f.x - s.x, f.y - s.y) < 34) f.x += (f.x < s.x ? -1 : 1) * 90 * dt; if (f.y > y1 + 6) { hit[f.bin] = 1; fall.splice(i, 1); continue; } } const m = wide(g, f.name, font) + 12; g.globalAlpha = calm.matches ? 1 : clamp((f.y - s.top - 8) / 9); g.fillStyle = C[4]; g.fillRect(f.x - m / 2, f.y - 13, m, 19); write(g, f.name, f.x, f.y + 1.4, font, C[0], 'center'); g.globalAlpha = 1; }
+      const u = (s.W - s.l * 2) / 6; ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].forEach((q, i) => { const goal = i > 1 && i < 4; g.fillStyle = i < 2 ? C[0] : C[2]; g.globalAlpha = i < 2 ? 1 : goal ? calm.matches ? .75 : .55 + .3 * sin(t * 4 - i) : .3; g.fillRect(s.l + i * u, s.H - 22, u - 2.4, 15); g.globalAlpha = 1; write(g, q, s.l + i * u + u / 2 - 1.2, s.H - 10.4, tx(s, 11.5), i < 4 ? '#fdf6da' : C[1], 'center'); }); return true;
+    }
+  };
+}
+
+function calendar(s) {
+  const { g } = s, D = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], P = []; let c = 4, w = 50, h = 40, u = 6, font = '', hot = -1;
+  let f = 4; D.forEach((n, m) => { for (let d = 0; d < n; d++) { P.push([m, (d + f) % 7, floor((d + f) / 7), d + 1]); } f = (f + n) % 7; });
+  return {
+    size() { const H = s.H - s.top - 30, W = s.W - s.l * 2; c = W / H > 2.6 ? 6 : 4; const r = 12 / c; w = W / c; h = H / r; u = min((w - 8) / 7, (h - 6) / 6); font = tx(s, 12.5); },
+    draw(dt, t) {
+      let b = -1, bd = 14; const wave = calm.matches ? 99 : t * 1.0; P.forEach(([m, x, y], i) => { const X = s.l + m % c * w + (x + .5) * u, Y = s.top + 4 + floor(m / c) * h + (y + .5) * u, free = i >= 31, on = free && i - 31 < (wave - .3) * 190, k = calm.matches ? 0 : max(0, 1 - abs((i - 31) - ((wave * 190) % 520 - 57)) / 26); if (s.over) { const d = hypot(X - s.x, Y - s.y); if (d < bd) { bd = d; b = i; } } g.fillStyle = on ? C[0] : '#b9b083'; const r = u * (on ? .37 + (free ? .13 * k : 0) : .22); g.fillRect(X - r, Y - r, r * 2, r * 2); });
+      hot = s.over && b >= 0 ? b : 31; const [m, x, y, d] = P[hot], X = s.l + m % c * w + (x + .5) * u, Y = s.top + 4 + floor(m / c) * h + (y + .5) * u; g.strokeStyle = C[0]; g.lineWidth = 1.8; g.strokeRect(X - u * .75, Y - u * .75, u * 1.5, u * 1.5); const say = `${WD[x]} ${d} ${MON[m]} 2027: ${hot >= 31 ? 'free to start' : 'not yet'}`; g.fillStyle = C[0]; g.fillRect(0, s.H - 24, s.W, 24); write(g, say, s.l, s.H - 7.6, font, C[4]); return true;
+    }
+  };
+}
+
+const FACTS = { years, panes, soar, modules, hands, depot, metro, floor65, belt, quartile, weeks, nightly, checks, globe, cluster, lamps, seats, layers, genders, calendar };
+function openBook(i) {
+  shelf.classList.add('quick'); choose(flutes[i] || null); label(); const f = piled.matches && i >= 0 ? flutes[i] : projects, to = f.getBoundingClientRect().top + scrollY - (f === projects ? 0 : 72);
+  requestAnimationFrame(() => shelf.classList.remove('quick')); glide(to, clamp(500 + abs(to - scrollY) / innerHeight * 260, 700, 2400)); (i < 0 ? piled.matches ? spines[0] : covers[0].e : spines[i]).focus({ preventScroll: true });
+}
+const decks = $$('.deck').map(e => ({ e, on: false, tiles: $$('.tile', e).map(a => {
+  const cv = el('canvas'), book = a.dataset.book, all = a.dataset.art === 'panes'; cv.setAttribute('aria-hidden', 'true'); a.prepend(cv); if (book || all) a.addEventListener('click', ev => { if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); ev.stopPropagation(); openBook(all ? -1 : +book); }); if (book) return { e: a, cv, i: +book, done: false };
+  const own = el('canvas'), s = { f: a, cv: own, g: own.getContext('2d'), W: 0, H: 0, d: 1, t: 0, x: 0, y: 0, over: false, held: false, mouse: true, idle: 9, wake() { } }, i = arts.push(s) - 1; s.k = FACTS[a.dataset.art](s); ZOOM[i] = +a.dataset.zoom || 260; return { e: a, cv, i, done: false };
+}) }));
+function meet(d, on) {
+  if (d.on === on) return; d.on = on; d.tiles.forEach((c, n) => {
+    clearTimeout(c.wait); const p = plays.get(arts[c.i]); if (!on) { if (over === c) hover(null); if (p && p.c === c) shut(arts[c.i]); return; }
+    c.wait = setTimeout(() => { if (motion.matches) still(c); else if (over !== c) play(c, 4.2 + n * .35); }, motion.matches ? 0 : 140 + n * 60);
+  });
+}
+for (const d of decks) {
+  if (root.classList.contains('gl')) new MutationObserver(() => meet(d, d.e.classList.contains('on'))).observe(d.e, { attributes: true, attributeFilter: ['class'] });
+  else new IntersectionObserver(es => meet(d, es.at(-1).isIntersecting), { threshold: .15 }).observe(d.e);
+  if (d.e.classList.contains('on')) meet(d, true);
+  new ResizeObserver(() => { d.tiles.forEach(c => { const s = arts[c.i], p = plays.get(s); if (p && p.c === c) shut(s); }); if (d.on) { d.on = false; meet(d, true); } }).observe(d.e);
+  for (const c of d.tiles) {
+    c.e.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover(c); }); c.e.addEventListener('pointerleave', () => { if (over === c) hover(null); }); c.e.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') touchUp(c, e); });
+    c.e.addEventListener('focus', () => { if (c.e.matches(':focus-visible')) hover(c); }); c.e.addEventListener('blur', () => { if (over === c) hover(null); });
+  }
+}
+document.fonts.ready.then(() => decks.forEach(d => { if (d.on) { d.on = false; meet(d, true); } }));
 }

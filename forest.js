@@ -68,8 +68,8 @@ function whereabouts() {
   if (k !== zone) { links[zone].removeAttribute('aria-current'); links[zone = k].setAttribute('aria-current', 'true'); }
 }
 function visit(hash) {
-  const z = $(hash), to = z.getBoundingClientRect().top + scrollY, far = Math.abs(to - scrollY) / innerHeight;
-  glide(to, clamp(500 + far * 260, 700, 2400));
+  const z = $(hash), row = z.classList.contains('row'), to = z.getBoundingClientRect().top + scrollY - (row ? 110 : 0), far = Math.abs(to - scrollY) / innerHeight, ms = clamp(500 + far * 260, 700, 2400);
+  glide(to, ms); if (row) { z.classList.remove('lit'); void z.offsetWidth; z.style.animationDelay = (still.matches ? 0 : ms * .6) + 'ms'; z.classList.add('lit'); }
   z.tabIndex = -1; z.focus({ preventScroll: true });
 }
 document.addEventListener('click', e => {
@@ -471,10 +471,10 @@ const skyline = picture(2048, 560, (x, w, h) => {
 });
 
 const WORDS = [
-  { wide: ['Igor', 'Reszczynski'], tall: ['Igor', 'Reszczynski'], w: .80, y: .16, ty: .22 },
-  { wide: ['Newcastle'], tall: ['Newcastle'], w: .74, y: .20, ty: .30 },
-  { wide: ['Night shift'], tall: ['Night', 'shift'], w: .78, y: .20, ty: .30 },
-  { wide: ['Elsewhere'], tall: ['Else', 'where'], w: .74, y: .20, ty: .30 },
+  { wide: ['Igor', 'Reszczynski'], tall: ['Igor', 'Reszczynski'], w: .62, y: .46, ty: .44 },
+  { wide: ['Newcastle'], tall: ['Newcastle'], w: .66, y: .50, ty: .44 },
+  { wide: ['Night shift'], tall: ['Night shift'], w: .50, y: .50, ty: .44 },
+  { wide: ['Elsewhere'], tall: ['Elsewhere'], w: .66, y: .50, ty: .44 },
   { wide: ['Zurich'], tall: ['Zurich'], w: .46, y: .60, ty: .62 },
 ];
 let words = [];
@@ -647,7 +647,7 @@ const fish = Array.from({ length: 65 }, (_, i) => newFish(i));
 const ptr = { x: 0, y: 0, u: 0, v: 0, idle: 9, on: 0, down: false, px: 0, rib: null };
 let paneOff = 0, pane = [0, 1], c = 0, target = 0, cVel = 0, cPrev = 0, camPrev = null, time = 0, grow = still.matches ? 1 : 0, enter = still.matches ? 1 : 0, live = true, last = 0, slow = 0, fast = 0, settleFor = 60, best = 1;
 
-let climbTop = 0, climbSpan = 1, capLeft = 20, railH = 1, last_ = 4, leg = 1;
+let climbTop = 0, climbSpan = 1, capLeft = 20, capW = 380, railH = 1, last_ = 4, leg = 1;
 const roomy = matchMedia('(min-width:1081px)');
 const ease = x => { x = clamp(x, 0, last_); return x - .12414 * Math.sin(x * 6.2831853); };
 const place = i => climbTop + leg * i;
@@ -671,6 +671,7 @@ function arrive(on) {
 }
 const railEl = $('#rail'), ui = [$('#tools'), $('#go')];
 let lastM = -1, lastNext = -1, shown = -1, lastStem = -1, lastDepthY = -1, lastDepthInt = -1;
+const decks = $$('.deck'), lastDeck = decks.map(() => ''); let lastDrift = -1;
 const open = caps.map(() => 0), lastO = caps.map(() => -1), lastFull = caps.map(() => false);
 function labels(dt) {
   const near = Math.min(4, Math.round(c)), calm = still.matches, h4 = Math.min(4, c);
@@ -688,6 +689,11 @@ function labels(dt) {
     }
     if (full !== lastFull[i]) { lastFull[i] = full; s.classList.toggle('full', full); }
   }
+  decks.forEach((e, i) => {
+    const off = dive < 0 && boom < 0 ? c - i : 9, on = Math.abs(off) < .3, now = (on ? 'on' : '') + (c > i ? ' past' : '');
+    if (now !== lastDeck[i]) { lastDeck[i] = now; e.classList.toggle('on', on); e.classList.toggle('past', c > i); }
+    if (on) { const y = Math.round(off * Hh * 1.2) / 2; if (y !== lastDrift) { lastDrift = y; e.style.transform = y ? `translate3d(0,${y}px,0)` : ''; } }
+  });
   if (near !== shown) { shown = near; tabs.forEach((b, i) => i === near ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); }
   const stemH = railH * .82, sh = Math.round(((1 - h4 * .25) * stemH + (h4 < 3.95 ? 9 : 9 * (4 - h4) / .05)) * 2) * .5;
   if (sh !== lastStem) { lastStem = sh; stemWrap.style.transform = `translate3d(0,${sh}px,0)`; stemPath.style.transform = `translate3d(0,${-sh}px,0)`; }
@@ -824,7 +830,7 @@ function petDraw() {
   if (still.matches) { pet.mode = 0; pet.fade = 1; swim.fade = swim.fizz = 0; }
   const seen = c > 3.4 && pet.fade > 0; let on = false;
   if (seen) {
-    const x = A < .9 ? -A * .50 : -A * .43, y = (H - at('cam', c)) * 2 + .016 * Math.sin(x * 5 + time * 1.1) + .010 * Math.sin(x * 11 - time * 1.7) + pet.y, w = pet.half = Math.min(.27, A * .36), h = w * 340 / 640, mid = y + h * .176;
+    const x = A < .9 ? -A * .50 : decked.matches ? Math.min(-A * .43, ((capLeft + capW) / W * 2 - 1) * A - Math.min(.27, A * .36)) : -A * .43, y = (H - at('cam', c)) * 2 + .016 * Math.sin(x * 5 + time * 1.1) + .010 * Math.sin(x * 11 - time * 1.7) + pet.y, w = pet.half = Math.min(.27, A * .36), h = w * 340 / 640, mid = y + h * .176;
     drawCard(otter[pet.mode && pet.t > .5 ? 3 : pet.shout > 0 ? 2 : pet.blink < 0 ? 1 : 0], [x - w, mid - h, x + w, mid + h], 1.8, [3, 0, 0, pet.fade], pet.r + .05 * Math.sin(time * .9));
     on = pet.mode < 2 && c > 3.88 && c < 4.2; pet.x = (x / A + 1) / 2 * W; pet.top = (1 - mid - h) / 2 * Hh;
     if (on) { const wide = w * Hh, tall = h * Hh; otterEl.style.width = wide + 'px'; otterEl.style.height = tall + 'px'; otterEl.style.transform = `translate(${pet.x - wide / 2}px,${pet.top}px)`; sayEl.style.transform = `translate(${Math.max(12, pet.x - wide / 2)}px,${pet.top - 40}px)`; }
@@ -1140,10 +1146,11 @@ more.addEventListener('click', () => {
 });
 
 const GLYPH = { a: '00 26 40|12 32', b: '00 06 36 45 44 33 03|33 42 41 30 00', c: '45 36 16 05 01 10 30 41', d: '00 06 26 44 42 20 00', e: '40 00 06 46|03 33', f: '00 06 46|03 33', g: '45 36 16 05 01 10 30 41 43 23', h: '00 06|40 46|03 43', i: '20 26|10 30|16 36', j: '46 41 30 10 01', k: '00 06|46 03 40', l: '06 00 40', m: '00 06 23 46 40', n: '00 06 40 46', o: '01 05 16 36 45 41 30 10 01', p: '00 06 36 45 44 33 03', q: '01 05 16 36 45 41 30 10 01|22 40', r: '00 06 36 45 44 33 03|23 40', s: '45 36 16 05 04 13 33 42 41 30 10 01', t: '06 46|26 20', u: '06 01 10 30 41 46', v: '06 20 46', w: '06 10 23 30 46', x: '00 46|06 40', y: '06 23 46|23 20', z: '06 46 00 40', 0: '01 05 16 36 45 41 30 10 01', 1: '15 26 20|10 30', 2: '05 16 36 45 44 00 40', 3: '05 16 36 45 44 33 13|33 42 41 30 10 01', 4: '30 36 02 42', 5: '46 06 03 33 42 41 30 10 01', 6: '45 36 16 05 01 10 30 41 42 33 03', 7: '06 46 10', 8: '13 04 05 16 36 45 44 33 13 02 01 10 30 41 42 33', 9: '01 10 30 41 45 36 16 05 04 13 43' };
+const decked = matchMedia('(min-width:1081px) and (min-height:561px)');
 const spell = { text: '', left: 0, on: 0, met: false };
 function lineUp(text, secs) {
-  spell.text = text; spell.left = secs; const segs = []; let total = 0; const chars = [...text], room_ = A > .9 ? [-A + (capLeft + 470) / W * 2 * A, A * (1 - 2 * rail / W) - .10] : [-A * .86, A * .74], cell = 5.3, wide_ = chars.length * cell - 1.3;
-  const s = Math.min((room_[1] - room_[0]) / wide_, (A > .9 ? .74 : .30) / 6), x0 = (room_[0] + room_[1]) / 2 - wide_ * s / 2, y0 = (A > .9 ? -.42 : .74) - 3 * s;
+  spell.text = text; spell.left = secs; const segs = []; let total = 0; const chars = [...text], side = decked.matches, room_ = side ? [A * .16, A * (1 - 2 * rail / W) - .16] : A > .9 ? [-A + (capLeft + 470) / W * 2 * A, A * (1 - 2 * rail / W) - .10] : [-A * .86, A * .74], cell = 5.3, wide_ = chars.length * cell - 1.3;
+  const s = Math.min((room_[1] - room_[0]) / wide_, (side ? .34 : A > .9 ? .74 : .30) / 6), x0 = (room_[0] + room_[1]) / 2 - wide_ * s / 2, y0 = (side ? .50 : A > .9 ? -.42 : .74) - 3 * s;
   chars.forEach((ch, i) => (GLYPH[ch] || '').split('|').forEach(str => { const p = str.split(' ').map(k => [x0 + (i * cell + +k[0]) * s, y0 + k[1] * s]); for (let j = 1; j < p.length; j++) { const dx = p[j][0] - p[j - 1][0], dy = p[j][1] - p[j - 1][1], l = Math.hypot(dx, dy); if (l > 0) { segs.push([p[j - 1], dx / l, dy / l, l, total]); total += l; } } }));
   if (!segs.length) return; const free = [...fish], n = fish.length; fish.forEach(f => f.sx = null);
   for (let i = 0, k = 0; i < n; i++) {
@@ -1226,7 +1233,7 @@ function step(dt) {
     if (m.y > 1.06) m.y -= 2.12; else if (m.y < -1.06) m.y += 2.12;
   }
   const nf = fish.length, here = 1 - smooth(.42, .85, Math.abs(c - 2)), auto = ptr.idle > 2.5;
-  const fx = here > .01 ? (auto ? A * .42 * Math.sin(time * .42) : clamp(ptr.x, -A * .85, A * .8)) : (c < 2 ? -A * 2.6 : A * 2.6), fy = auto ? .12 + .26 * Math.sin(time * .67) : clamp(ptr.y, -.8, .85), wide = Math.min(.78, A * .62);
+  const fx = here > .01 ? (auto ? A * .42 * Math.sin(time * .42) : clamp(ptr.x, -A * .85, A * .8)) : (c < 2 ? -A * 2.6 : A * 2.6), fy = auto ? (decked.matches ? .44 + .16 * Math.sin(time * .67) : .12 + .26 * Math.sin(time * .67)) : clamp(ptr.y, -.8, .85), wide = Math.min(.78, A * .62);
   const fTurn = 1 - Math.exp(-dt * 6);
   for (let i = 0; i < nf; i++) {
     const f = fish[i], g = f.a + time * .35, tx = fx + Math.cos(g) * f.r * wide, ty = fy + Math.sin(g) * f.r * wide * .55 + .05 * Math.sin(time * 1.3 + f.a);
@@ -1687,7 +1694,7 @@ function draw() {
   if (c < 1.95) { const z = 5.2 - dz * 2, ww = Math.max(4.6, A * 4.2) / z * 1.5, hh = ww * 720 / 2048, y = (-.35 - cam) / z, x = (.12 * A); brBox[0] = x - ww; brBox[1] = y; brBox[2] = x + ww; brBox[3] = y + hh * 2; brMode[1] = .28 + .4 * (1 - smooth(0, 1, c)); drawCard(bridge, brBox, 9.99, brMode); }
   if (c > 3) { const ww = Math.max(A, 1.25), hh = Math.min(.82, ww * 2 * 560 / 2048), sx = A < 1.25 ? -.2 : 0; skBox[0] = -ww + sx; skBox[1] = -.012; skBox[2] = ww + sx; skBox[3] = hh - .012; drawCard(skyline, skBox, 9.99, skMode); }
   gl.disable(gl.DEPTH_TEST);
-  for (let i = 0; i < words.length; i++) { const o = words[i], a = 1 - smooth(.30, .72, Math.abs(c - i)); if (a > 0) { wMode[0] = i === 4 ? .25 : 0; wMode[1] = i === 4 ? smooth(.45, .8, night) : 1; wMode[2] = i === 4 ? .5 * smooth(.8, 1, night) : .5; wMode[3] = a * (i ? 1 : enter) * (boom < 0 ? 1 : 1 - smooth(0, .4, boom) + smooth(5.2, 5.7, boom)); drawCard(o.t, wordBox(o, i), i === 4 ? 1.9 : 1.24, wMode); } }
+  for (let i = 0; i < words.length; i++) { const o = words[i], a = 1 - smooth(.30, .72, Math.abs(c - i)); if (a > 0) { wMode[0] = i > 2 ? .25 : 0; wMode[1] = i > 2 ? smooth(.45, .8, night) : 1; wMode[2] = i > 2 ? .5 * smooth(.8, 1, night) : .5; wMode[3] = a * (i ? 1 : enter) * (boom < 0 ? 1 : 1 - smooth(0, .4, boom) + smooth(5.2, 5.7, boom)); drawCard(o.t, wordBox(o, i), i === 4 ? 1.9 : 1.24, wMode); } }
   tailDraw(); petDraw();
   if (A > .9 && c < 3.4) {
     let nNear = 0; while (nNear < fronds.length && fronds[nNear].z - dz < 1.2) nNear++;
@@ -1765,7 +1772,7 @@ function size() {
   rail = railEl.offsetWidth; railH = railEl.clientHeight || h;
   last_ = roomy.matches && !still.matches ? 5 : 4; document.documentElement.classList.toggle('flow', last_ === 5);
   climbTop = climb.offsetTop; climbSpan = Math.max(1, climb.offsetHeight - h); leg = climbSpan / (last_ === 5 ? 5.5 : 4.25);
-  capLeft = parseFloat(getComputedStyle(caps[0]).left) || 20;
+  capLeft = parseFloat(getComputedStyle(caps[0]).left) || 20; capW = caps[0].offsetWidth;
   lastStem = -1; lastDepthY = -1;
   targets(); best = quality = Math.min(1, Math.sqrt(1.45e6 / (maxW * maxH)));
   if (first || Math.abs(A / old - 1) > .08) { plant(); pool(); brew(); letter(); if (still.matches) for (let i = 0; i < 260; i++) step(.016); }

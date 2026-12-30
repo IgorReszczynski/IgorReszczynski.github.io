@@ -221,12 +221,12 @@ footer div{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-conte
   .bar,.wide .bar{position:relative;left:auto;right:auto;top:auto;padding:10px var(--side) 22px}
 }
 .wall,.steer,.peek,.flute .mini{display:none}
-.cover,.peek{--art:var(--bg);position:relative;overflow:hidden;padding:12px 14px;border:0;background:var(--bg);color:var(--fg);text-align:left;isolation:isolate;container-type:inline-size}
-:is(.cover,.peek) canvas{display:block;position:absolute;z-index:-1;inset:0;width:100%;height:100%}
-:is(.cover,.peek)::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--flute) 0 0/14px 100%;opacity:.8;pointer-events:none;transition:background-size .8s cubic-bezier(.22,.9,.24,1),opacity .5s}
-:is(.cover:hover,.cover:focus-visible,.peek)::before{background-size:100% 100%;opacity:.4}
-:is(.cover,.peek) b{display:block;font:400 clamp(13px,6.6cqw,30px)/1.15 var(--show);white-space:nowrap}
-:is(.cover,.peek) span{display:block;margin-top:3px;font-size:clamp(12.5px,5.1cqw,20px);line-height:1.3;font-weight:500;white-space:nowrap}
+.cover,.peek,.tile{--art:var(--bg);position:relative;overflow:hidden;padding:12px 14px;border:0;background:var(--bg);color:var(--fg);text-align:left;isolation:isolate;container-type:inline-size}
+:is(.cover,.peek,.tile) canvas{display:block;position:absolute;z-index:-1;inset:0;width:100%;height:100%}
+:is(.cover,.peek,.tile)::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--flute) 0 0/14px 100%;opacity:.8;pointer-events:none;transition:background-size .8s cubic-bezier(.22,.9,.24,1),opacity .5s}
+:is(.cover:hover,.cover:focus-visible,.tile:hover,.tile:focus-visible,.peek)::before{background-size:100% 100%;opacity:.4}
+:is(.cover,.peek,.tile) b{display:block;font:400 clamp(13px,6.6cqw,30px)/1.15 var(--show);white-space:nowrap}
+:is(.cover,.peek,.tile) span{display:block;margin-top:3px;font-size:clamp(12.5px,5.1cqw,20px);line-height:1.3;font-weight:500;white-space:nowrap}
 .cover{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}
 .cover:focus-visible{outline:3px solid var(--fg);outline-offset:-6px}
 @media(min-width:1081px){
@@ -250,6 +250,64 @@ footer div{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-conte
   .peek{display:block;position:absolute;z-index:3;left:0;bottom:clamp(24px,7vh,70px);box-shadow:0 0 0 2px var(--fg);pointer-events:none;opacity:0;visibility:hidden;transform:translate(var(--x,0),40px);transition:opacity .15s,visibility 0s .15s}
   .peek.out{opacity:1;visibility:visible;transform:translate(var(--x,0),0);transition:opacity .15s,transform .4s cubic-bezier(.22,.9,.24,1),visibility 0s}
 }
+.t1{--bg:var(--c1);--fg:var(--c5)}
+.t2{--bg:var(--c2);--fg:var(--c5)}
+.t3{--bg:var(--c3);--fg:#fdf6da}
+.t4{--bg:var(--c4);--fg:var(--c1)}
+.t5{--bg:var(--c5);--fg:var(--c1)}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;padding:0 var(--side) 6vh}
+.tile{display:block;height:210px;text-decoration:none}
+.tile.two b{font-size:clamp(14px,3.1cqw,30px)}
+.tile.two span{font-size:clamp(12.5px,2.4cqw,20px)}
+.tile::after{content:"→";position:absolute;right:0;bottom:0;width:32px;height:28px;background:var(--fg);color:var(--bg);font-size:17px;line-height:28px;font-weight:700;text-align:center;opacity:0;transform:translateX(100%);transition:opacity .2s,transform .4s cubic-bezier(.22,.9,.24,1)}
+.tile:is(:hover,:focus-visible)::after{opacity:1;transform:none}
+.tile:focus-visible{outline:3px solid var(--fg);outline-offset:-6px}
+.gl .deck{position:absolute;z-index:1;padding:0;visibility:hidden;pointer-events:none;transition:visibility 0s .35s;will-change:transform}
+.gl .deck.on{visibility:visible;transition:none}
+.gl .tile{height:auto;opacity:0;transform:translate3d(0,-70px,0) rotate(-1.5deg);transition:opacity .25s,transform .35s}
+.gl .deck.past .tile{transform:translate3d(0,70px,0) rotate(1.5deg)}
+.gl .deck.on .tile{opacity:1;transform:none;pointer-events:auto;transition:opacity .45s calc(var(--i)*55ms),transform .9s calc(var(--i)*55ms) cubic-bezier(.22,.9,.24,1)}
+.quick *{transition:none!important}
+.row.lit{animation:lit 2.6s both}
+@keyframes lit{0%,45%{background:var(--c4);box-shadow:0 0 0 14px var(--c4)}100%{background:none;box-shadow:0 0 0 14px transparent}}
+@media(min-width:1081px){
+  :root{--cap:clamp(346px,29vw,44ch)}
+  .gl .stop{width:var(--cap)}
+  .gl .deck{left:calc(var(--side) + var(--cap) + clamp(22px,2.6vw,48px));right:calc(var(--rail) + 66px);top:39%;bottom:var(--foot);grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr))}
+  .gl #deck-start{top:43%}
+  .gl #deck-zurich{top:53%}
+  .two{grid-column:span 2}
+  .tall{grid-row:span 2}
+}
+@media(min-width:1081px) and (max-width:1280px){
+  #next,#skip{padding:0 14px;font-size:16px}
+  .gl .deck{right:calc(var(--rail) + 58px);gap:6px}
+  .tile{padding:10px}
+}
+@media(min-width:1081px) and (max-width:1200px){
+  .tile{padding:9px 7px 9px 8px}
+  .deck .tile b{font-size:12px}
+  .deck .tile span{font-size:11px}
+}
+@media(min-width:861px) and (max-width:1080px){
+  .gl #tools{right:calc(var(--rail) + 12px)}
+}
+@media(min-width:761px) and (max-width:860px){
+  .gl #tools{top:calc(clamp(12px,2.6vh,24px) + 54px);left:var(--side);right:auto;justify-content:flex-start}
+}
+@media(max-width:1080px){
+  .gl{--strip:clamp(132px,21vh,200px)}
+  .gl .deck{display:flex;left:0;right:var(--rail);bottom:calc(var(--foot) + 68px);height:var(--strip);padding:0 var(--side);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-left:var(--side);scrollbar-width:none}
+  .gl .tile{flex:0 0 clamp(196px,51vw,250px);scroll-snap-align:start}
+  .gl .tile.two{flex-basis:clamp(280px,74vw,440px)}
+  .gl .stop{bottom:calc(var(--foot) + 82px + var(--strip))}
+}
+@media(max-width:1080px) and (max-height:860px),(max-width:760px){
+  .gl .stop p+p{display:none}
+}
+@media(max-height:560px){
+  .gl .deck{display:none}
+}
 .coarse{display:none}
 @media(hover:none){
   .coarse{display:inline}
@@ -259,7 +317,7 @@ footer div{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-conte
   .wall{grid-template:repeat(3,minmax(0,1fr))/repeat(7,minmax(0,1fr))}
   .wall p{grid-column:span 2}
   .cover,.peek{padding:10px 9px}
-  :is(.cover,.peek) span{font-size:clamp(12px,5.1cqw,20px)}
+  :is(.cover,.peek,.tile) span{font-size:clamp(12px,5.1cqw,20px)}
 }
 @media(max-width:1080px){
   .flute:not(.on) h3 button{display:block;width:100%;min-height:92px;padding-right:calc(min(34vw,190px) + 12px);font-size:clamp(16px,4.7vw,22px);text-align:left}
