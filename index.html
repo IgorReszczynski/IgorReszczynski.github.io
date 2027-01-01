@@ -95,7 +95,7 @@
   <section id="projects">
     <header>
       <h2>Projects</h2>
-      <p>Nineteen panes of the same glass. Open one and its ribs unfold.</p>
+      <p>Twenty-three panes of the same glass. Open one and its ribs unfold.</p>
     </header>
     <div class="flutes">
       <article class="flute on">
@@ -111,6 +111,66 @@
           <p>Retrieval is hybrid. German full-text search and pgvector similarity are merged by reciprocal rank fusion. Speech models transcribe the Swiss German meetings and name the councillor behind each statement.</p>
           <p class="did">120 documents and about 40 meetings indexed, 770 automated tests, and a specification I wrote from the councillors’ requirements.</p>
           <p class="meta">Python, FastAPI, TypeScript, PostgreSQL. Private repository.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="What a new timetable cuts">Fahrplan-Diff</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="The day’s departures in two years, joined like strands of kelp, some of them cut off"></canvas>
+          <input type="range" min="300" max="1440" step="5" value="835" aria-label="Time of day at the stop">
+          <div class="bar"><p>Move through the day to see the wait in both years. The stop is made up.</p></div>
+        </div>
+        <div class="in">
+          <strong>31 of 80</strong>
+          <p>Swiss municipalities that clearly lost service in the 2027 draft timetable had lost none in the final one. So a cut only counts here once the railway or the canton confirms it.</p>
+          <p>The tool matches two timetables trip by trip and shows each place its departures, first and last connections and direct links. Every figure traces back to a row in the official data, and “unknown” never turns into “no service”.</p>
+          <p class="did">It covers 2,066 municipalities. The public site comes next, in time to help people comment on the next draft.</p>
+          <p class="meta">Python, DuckDB, TypeScript. 1,298 tests. Built with Claude. <a href="https://github.com/IgorReszczynski/fahrplan-diff">GitHub</a></p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Lausanne to Bern, simulated">Rail simulator</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="Lines of trains from Lausanne to Bern, one of them late and holding up the trains behind it"></canvas>
+          <input type="range" min="0" max="30" value="0" aria-label="Delay of one train, in minutes">
+          <div class="bar"><p>Drag a train to the right to make it late. These trains are made up.</p></div>
+        </div>
+        <div class="in">
+          <strong>97 km</strong>
+          <p>of line, 30 stops, every train in the official timetable. I want to design a better Swiss network and race it against the real one under identical conditions.</p>
+          <p>The pass marks were frozen before the first run. Over three test weeks, simulated punctuality lands 0.5 points from the real figure and meets 13 of 17 marks.</p>
+          <p class="did">It hasn’t passed yet. On the new timetable it is 4.3 points off and the limit is 2, because its trains hold each other up too much. Until that is fixed, no new design gets a verdict.</p>
+          <p class="meta">Open Swiss timetable and punctuality data. 67 tests. Built with Claude, private.</p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Repairs to other people’s code">Open-source fixes</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="A pipeline under water. Bubbles rise from the leaks whose repair still waits for review"></canvas>
+          <input type="range" min="1" max="33" value="1" aria-label="Choose a repair">
+          <div class="bar"><p>Point at a leak to read the repair. It bubbles until it’s accepted.</p></div>
+        </div>
+        <div class="in">
+          <strong style="--n:6.7">39 repairs</strong>
+          <p>for 33 projects in Python, TypeScript, JavaScript and C#. Four are merged, two were closed and 33 wait for a maintainer.</p>
+          <p>Some are faults you only meet on Windows or with an “ü” in a name. Others make slow things fast, such as an Excel library that needed half a minute to insert one row and now needs half a second.</p>
+          <p class="did">35 of them bring their own tests.</p>
+          <p class="meta">State of 1 January 2027. Made with Claude. <a href="https://github.com/search?q=is%3Apr+author%3AIgorReszczynski+-user%3AIgorReszczynski+-repo%3Alefttosolve2%2Fopen-math-agents&amp;type=pullrequests">All of them</a></p>
+        </div>
+      </article>
+      <article class="flute">
+        <h3><button type="button" aria-expanded="false" data-line="Search inside German words">Word splitter</button></h3>
+        <div class="art">
+          <canvas role="img" aria-label="Long German words that come apart at their joints when a search matches one part"></canvas>
+          <input type="range" min="1" max="18" value="1" aria-label="Choose a part to search for">
+          <div class="bar"><p>Point at part of a word to search for it. The words are examples.</p></div>
+        </div>
+        <div class="in">
+          <strong>0 of 6</strong>
+          <p>long words turned up when PostgreSQL’s own German search was given one of their parts. Ask it for “Sitzung” and it misses “Gemeinderatssitzung”.</p>
+          <p>My Rust library cuts compounds at their joints before they reach the index. It already runs inside SQLite. PostgreSQL and Python come next.</p>
+          <p class="did">In the prototype, 99.2% of 2,204 test questions found the right passage in the top ten, up from 98.5%. The index takes 0.55 MB. SQLite’s substring index needs 2.47.</p>
+          <p class="meta">Rust, SQLite. Built with Claude, not published yet.</p>
         </div>
       </article>
       <article class="flute">

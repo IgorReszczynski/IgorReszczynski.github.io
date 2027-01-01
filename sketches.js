@@ -922,11 +922,147 @@ function outlook(s) {
   };
 }
 
-const flutes = $$('.flute'), projects = $('#projects'), MAKE = [records, budget, trial, tax, lines, proofs, hear, plans, promises, gateway, herd, chamber, moved, stops, francs, uplift, editions, thesis, outlook];
+function fahrplan(s) {
+  const { g } = s, input = $('input', s.box), A = 300, Z = 1440, RUN = [[332, 338], [362, 368], [392, 398], [0, 413], [422, 428], [452, 0], [482, 488], [542, 560], [602, 620], [662, 0], [722, 740], [782, 800], [842, 0], [902, 920], [962, 968], [992, 998], [1022, 1028], [1052, 1058], [1082, 1088], [0, 1118], [1142, 1160], [1202, 1220], [1262, 0], [1322, 1300], [1382, 0]];
+  const oldT = RUN.map(r => r[0]), newT = RUN.map(r => r[1]), lit = new Float32Array(RUN.length), hm = m => `${floor(m / 60)}:${String(round(m) % 60).padStart(2, '0')}`, after = (list, m) => list.reduce((b, v, i) => v >= m && (b < 0 || v < list[b]) ? i : b, -1);
+  let now = 835, goal = 835, used = false, tall = true, x0 = 0, x1 = 0, T = 0, B = 0, cy = 0, f1 = '', f2 = '', f3 = '';
+  const X = m => lerp(x0, x1, (m - A) / (Z - A));
+  const say = m => { const a = after(oldT, m), b = after(newT, m); return b < 0 ? a < 0 ? 'No more buses in either year' : `No bus after this. In 2026 one left at ${hm(oldT[a])}` : `Next bus in ${round(newT[b] - m)} min, in 2026 it was ${round(oldT[a] - m)}`; };
+  const set = m => { used = true; goal = clamp(round(m / 5) * 5, A, Z); input.value = goal; input.setAttribute('aria-valuetext', `${hm(goal)}. ${say(goal)}`); s.wake(); };
+  input.addEventListener('input', () => set(+input.value)); input.setAttribute('aria-valuetext', `${hm(goal)}. ${say(goal)}`);
+  function strand(xa, ya, xb, yb, grow, w, ink, i, t) {
+    const sway = sin(t * .9 + i * 1.7) * (tall ? 9 : 5), n = 14, P = []; for (let q = 0; q <= n; q++) { const u = q / n * grow, v = 1 - u; P.push([v * v * v * xa + 3 * v * v * u * (xa + sway) + 3 * v * u * u * (xb - sway * .7) + u * u * u * xb, lerp(ya, yb, u)]); }
+    g.strokeStyle = g.fillStyle = ink; g.lineWidth = w; g.beginPath(); P.forEach((p, q) => g[q ? 'lineTo' : 'moveTo'](p[0], p[1])); g.stroke(); const size = (tall ? 11 : 7) + w; g.beginPath();
+    for (let q = 2; q < n - 1; q += 2) { const [x, y] = P[q], d = hash(i * 5 + q) > .5 ? 1 : -1, r = sin(t * 1.3 + i + q) * 2; g.moveTo(x, y); g.quadraticCurveTo(x + d * size * .7, y - size * .1 + r, x + d * size, y - size * .8 + r); g.quadraticCurveTo(x + d * size * .25, y - size * .75, x, y); } g.fill(); return P[n];
+  }
+  return {
+    open() { used = false; now = goal = 395; },
+    size() { tall = s.H > s.W; x0 = s.l + 4; x1 = s.W - (tall ? s.r : s.l) - 4; const big = tall ? 50 : 30; f1 = show(big); f2 = sans(tall ? 18 : 15, 700); f3 = sans(tall ? 14 : 13, 700); cy = s.top + big * .8; T = cy + (tall ? 78 : 24); B = s.H - (tall ? s.foot + 42 : 30); const e = input.style; e.left = x0 + 'px'; e.right = s.W - x1 + 'px'; e.top = T - 10 + 'px'; e.height = B - T + 20 + 'px'; },
+    move() { if (s.mouse || s.held) set(lerp(A, Z, (s.x - x0) / (x1 - x0))); }, press() { set(lerp(A, Z, (s.x - x0) / (x1 - x0))); },
+    draw(dt, t) {
+      const quick = calm.matches; if (!used) goal = quick ? 835 : 395 + (t * 42) % 1040; now = quick || !used ? goal : near(now, goal, 18, dt); const m = used && abs(now - goal) < 2 ? goal : now, a = after(oldT, m), b = after(newT, m), sway = quick ? 2 : t, H = B - T;
+      g.lineCap = g.lineJoin = 'round'; g.fillStyle = C[2]; g.fillRect(0, B, s.W, 2); g.fillRect(0, T - 1, s.W, 2);
+      for (let h = 6; h < 24; h += 3) { const x = X(h * 60); g.fillRect(x - 1, B, 2, 7); write(g, `${h}:00`, x, B + 22, f3, C[3], 'center'); g.fillStyle = C[2]; }
+      RUN.forEach(([o, n], i) => {
+        const on = i === a && o || i === b && n ? 1 : 0; lit[i] = quick ? on : near(lit[i], on, 12, dt); const k = quick ? 1 : out((t - i * .03) / 1.1), ink = lit[i] > .5 ? C[4] : o && n ? C[3] : o ? C[2] : C[4], w = (tall ? 2.2 : 1.8) + lit[i] * 3; if (k <= 0) return;
+        if (o && n) strand(X(o), B, X(n), T, k, w, ink, i, sway);
+        else if (o) { const [x, y] = strand(X(o), B, X(o) + 10 + sin(sway * .7 + i) * 6, lerp(B, T, .4), k, w, ink, i, sway); g.strokeStyle = C[4]; g.lineWidth = 2; g.fillStyle = C[1]; g.beginPath(); g.arc(x, y - 5, 5, 0, TAU); g.fill(); g.stroke(); }
+        else strand(X(n) - 8 + sin(sway * .7 + i) * 6, lerp(B, T, .62), X(n), T, k, w, ink, i, sway);
+        g.fillStyle = ink; if (o) disc(g, X(o), B, 3 + lit[i] * 2.5); if (n && k > .95) disc(g, X(n), T, 3 + lit[i] * 2.5);
+      });
+      const x = X(m); g.globalAlpha = clamp(t * 3); g.fillStyle = C[4]; g.fillRect(x - 1, T - 12, 2, H + 24); const bar = (v, y) => { if (v) g.fillRect(x, y - 3.5, X(v) - x, 7); }; bar(a < 0 ? 0 : oldT[a], B); bar(b < 0 ? 0 : newT[b], T);
+      const tag = (q, y) => { const e = wide(g, q, f3) + 12, left = tall ? clamp(x - e / 2, 2, s.W - e - 2) : x + e + 8 > s.W ? x - e - 4 : x + 4; g.fillStyle = C[4]; g.fillRect(left, y, e, 22); write(g, q, left + 6, y + 16, f3, C[1]); }; if (!s.small) { tag('2027', tall ? T - 34 : T + 7); tag('2026', tall ? B + 9 : B - 29); }
+      write(g, hm(m), s.l - 1, cy, f1, C[4]); const text = say(m); if (tall) write(g, text, s.l, cy + 28, snug(g, text, 18, s.W - s.l - s.r), C[4]); else { const off = s.l + wide(g, '23:55', f1) + 12; write(g, text, off, cy - 4, snug(g, text, 15, s.W - off - s.r), C[4]); } g.globalAlpha = 1; g.lineCap = 'butt'; return quick ? false : true;
+    }
+  };
+}
+
+function trains(s) {
+  const { g } = s, input = $('input', s.box), ST = [['Lausanne', 0], ['Palézieux', 21], ['Romont', 40], ['Fribourg', 66], ['Bern', 97]], KIND = [[[0, 16, 32, 49, 74], [0, 17, 34, 51, 74]], [[0, 14, 27, 43, 66], [0, 14, 27, 45, 66]]], GAP = 3, SPAN = 130;
+  const plan = []; for (let i = 0, at = -64; at < SPAN; i++) { const [a, d] = KIND[i % 2]; plan.push({ a: a.map(v => v + at), d: d.map(v => v + at) }); at += i % 2 ? 12 : 11; }
+  const N = plan.length, FIRST = plan.findIndex(p => p.d[0] > 12), real = plan.map(p => ({ a: [...p.a], d: [...p.d] }));
+  let pick = FIRST, late = 0, goal = 0, used = false, grab = 0, tall = true, x0 = 0, x1 = 0, top = 0, bot = 0, cy = 0, f1 = '', f2 = '', f3 = '', sum = 0, hit = 0;
+  function run() {
+    sum = hit = 0; plan.forEach((p, i) => {
+      const r = real[i], b = i ? real[i - 1] : null; for (let k = 0; k < 5; k++) { r.a[k] = k ? max(p.a[k], r.d[k - 1] + (p.a[k] - p.d[k - 1]) * .96, b ? b.a[k] + GAP : -1e9) : p.a[0]; r.d[k] = max(p.d[k] + (k || i !== pick ? 0 : late), r.a[k] + p.d[k] - p.a[k], b ? b.d[k] + GAP : -1e9); if (!k) r.a[0] = r.d[0]; }
+      const over = r.a[4] - p.a[4]; if (i > pick && over >= .5) { sum += round(over); hit++; }
+    });
+  }
+  const X = m => lerp(x0, x1, m / SPAN), Y = km => lerp(top, bot, km / 97), tell = () => { const keep = late; late = goal; run(); input.setAttribute('aria-valuetext', `${goal} min late, ${sum} min passed on to ${hit} ${hit === 1 ? 'train' : 'trains'}`); late = keep; run(); }, set = v => { used = true; goal = clamp(round(v), 0, 30); input.value = goal; tell(); s.wake(); };
+  const where = (r, y) => { const km = clamp((y - top) / (bot - top)) * 97; let k = 1; while (k < 4 && ST[k][1] < km) k++; return lerp(r.d[k - 1], r.a[k], (km - ST[k - 1][1]) / (ST[k][1] - ST[k - 1][1])); }, nearest = () => { const m = (s.x - x0) / (x1 - x0) * SPAN; let b = -1, far = 1e9; real.forEach((r, i) => { const d = abs(where(r, s.y) - m); if (d < far && plan[i].d[0] >= 0 && plan[i].d[0] < SPAN - 20) { far = d; b = i; } }); return b; };
+  const path = r => { for (let k = 0; k < 5; k++) { g[k ? 'lineTo' : 'moveTo'](X(r.a[k]), Y(ST[k][1])); g.lineTo(X(r.d[k]), Y(ST[k][1])); } };
+  input.addEventListener('input', () => set(+input.value)); tell();
+  return {
+    open() { used = false; pick = FIRST; late = goal = 0; run(); },
+    size() { tall = s.H > s.W; const big = tall ? 50 : 30; f1 = show(big); f2 = sans(tall ? 18 : 15, 700); f3 = sans(tall ? 14 : 13, 700); cy = s.top + big * .8; top = cy + (tall ? 72 : 26); bot = s.H - (tall ? s.foot + 26 : 24); x0 = s.small ? 0 : s.l + wide(g, 'Palézieux', f3) + 12; x1 = s.W; const e = input.style; e.left = x0 + 'px'; e.right = '0'; e.top = top - 12 + 'px'; e.height = bot - top + 24 + 'px'; },
+    press() { const i = nearest(); if (i < 0) return; if (i !== pick) { pick = i; late = goal = 0; } used = true; grab = goal - (s.x - x0) / (x1 - x0) * SPAN; s.wake(); },
+    move() { if (s.held) set(grab + (s.x - x0) / (x1 - x0) * SPAN); s.cv.style.cursor = 'ew-resize'; },
+    draw(dt, t) {
+      const quick = calm.matches; if (!used) goal = quick || t > 1.4 ? 17 : 0; late = quick ? goal : near(late, goal, used ? 22 : 2.6, dt); if (abs(late - goal) < .05) late = goal; run(); const see = clamp(t / .5); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = see;
+      for (const [name, km] of ST) { g.fillStyle = C[3]; g.globalAlpha = see * .45; g.fillRect(s.small ? 0 : x0, Y(km) - .75, s.W, 1.5); g.globalAlpha = see; if (!s.small) write(g, name, s.l, Y(km) + 5, f3, s.fg); }
+      g.save(); g.beginPath(); g.rect(x0, top - 16, s.W - x0, (bot - top + 32) * (quick ? 1 : out(t / 1.1))); g.clip();
+      plan.forEach((p, i) => { const r = real[i]; if (r.a[4] - p.a[4] < .5 && i !== pick) return; g.fillStyle = C[1]; g.globalAlpha = see * .55; g.beginPath(); path(p); for (let k = 4; k >= 0; k--) { g.lineTo(X(r.d[k]), Y(ST[k][1])); g.lineTo(X(r.a[k]), Y(ST[k][1])); } g.fill(); g.globalAlpha = see; g.strokeStyle = C[3]; g.lineWidth = 1.6; g.setLineDash([3, 5]); g.beginPath(); path(p); g.stroke(); g.setLineDash([]); });
+      real.forEach((r, i) => { const off = i === pick || r.a[4] - plan[i].a[4] >= .5; g.strokeStyle = off ? C[0] : C[4]; g.lineWidth = i === pick ? 5 : tall ? 2.8 : 2.4; g.beginPath(); path(r); g.stroke(); });
+      const clock = quick ? 62 : 20 + t * 5.5 % SPAN; real.forEach((r, i) => { if (clock < r.a[0] || clock > r.a[4]) return; let k = 1; while (k < 4 && r.a[k] < clock) k++; const u = clamp((clock - r.d[k - 1]) / (r.a[k] - r.d[k - 1])), x = X(max(clock, 0)), y = Y(lerp(ST[k - 1][1], ST[k][1], u)); g.save(); g.translate(x, y); g.rotate(Math.atan2(Y(ST[k][1]) - Y(ST[k - 1][1]), X(r.a[k]) - X(r.d[k - 1]))); g.fillStyle = C[0]; g.beginPath(); g.roundRect(-14, -6.5, 28, 13, 4); g.fill(); g.fillStyle = i === pick ? C[4] : '#fdf6da'; g.beginPath(); g.roundRect(-11.5, -4.2, 23, 8.4, 2.5); g.fill(); g.fillStyle = C[1]; for (let q = -1; q < 2; q++) g.fillRect(q * 6.5 - 2, -2, 4, 3); g.restore(); });
+      const kx = X(real[pick].d[0]), pull = used || quick ? 0 : sin(clamp(t - .2, 0, 1.1) / 1.1 * Math.PI * 2) * 3; g.fillStyle = C[0]; disc(g, kx + pull, top, 12); g.fillStyle = C[4]; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(kx + pull + q * 8, top); g.lineTo(kx + pull + q * 3, top - 4.5); g.lineTo(kx + pull + q * 3, top + 4.5); g.fill(); } g.restore();
+      for (let h = 0; h < 3; h++) { const x = X(h * 60); if (!s.small) write(g, `${7 + h}:00`, max(x, x0), bot + 24, f3, s.fg, h ? 'center' : 'left'); }
+      const text = hit ? `passed on to ${hit} ${hit === 1 ? 'train' : 'trains'} behind it` : round(late) ? 'passed on, the timetable absorbs it' : 'passed on, every train is on time'; write(g, `${sum} min`, s.l - 1, cy, f1, s.fg); if (tall) write(g, text, s.l, cy + 28, snug(g, text, 18, s.W - s.l - s.r), s.fg); else { const off = s.l + wide(g, '88 min', f1) + 14; write(g, text, off, cy - 4, snug(g, text, 15, s.W - off - s.r), s.fg); }
+      g.globalAlpha = 1; g.lineCap = 'butt'; return !quick;
+    }
+  };
+}
+
+function leaks(s) {
+  const { g } = s, input = $('input', s.box), FIX = [
+    ['terraformer', 'Reads a map shape with 40,000 points in 0.2 seconds instead of 2.5.', 1], ['chardet', 'Finds the encoding of the first file three times faster, with 20 MB less memory.'], ['phonenumbers', 'Needs 17 MB of memory instead of 106 to tell where a number is from.'], ['ts-ics', 'Writes calendar durations the way the standard asks for.'], ['vobject', 'Keeps the time when an all-day event in a calendar file gets one.', 1],
+    ['diff_cover', 'Stops calling files 100% clean on Windows when the linter found faults.'], ['cockatiel', 'A logging error no longer makes a successful call run four times.'], ['python-hcl2', 'Reads files with names like “größe”, which used to fail.'], ['minisearch', 'Loads a Chinese or Japanese search index two to three times faster.'], ['python-metar', 'Airport weather without cloud data no longer shows slashes as weather.'],
+    ['jest-html-reporter', 'Shows short file paths in test reports on Windows too.', 1], ['parse-diff', 'Reads diffs saved in PowerShell, where six files came back as one.'], ['node-gtfs', 'Keeps today’s train apart from yesterday’s when that one is still running.'], ['cantools', 'Stops reading the empty end of a car’s data frame as messages.'], ['SmartFormat', 'Formats numbers above 2,147,483,647 without an error.'],
+    ['telegramify-markdown', 'Long Telegram messages keep their formatting to the end.'], ['danger-js', 'Runs rule files written as modules on Windows.'], ['flask-babel', 'Finds the translations for Taiwan and Serbia.'], ['geomet', 'Puts the corners of a map box in the right order.'], ['trpc-cli', 'Its YAML output reads back as the same value.'],
+    ['nbstripout', 'Installs on Windows in folders with names like “Übung”.', 2], ['postcss-mixins', 'Lists work as arguments in selectors and media queries.'], ['DynamicExpresso', 'Evaluates the left side of ?? once, not twice.'], ['ts-json-schema-generator', 'Keeps the descriptions of built-in browser types.'], ['hls-parser', 'Writes a video preload hint back as a hint.'],
+    ['jsonata-python', 'Tells true apart from 1 when it searches a list.', 2], ['bibtexparser', 'Decodes accents in author names that are already split.'], ['markdig', 'Pages that repeat a heading many times no longer slow down.'], ['MobiFlight', 'Logs an error when a cockpit board sends no configuration.'], ['jetlog', 'People who aren’t admins can import their flights.'], ['NPOI', 'Inserts a row into a large Excel sheet in half a second instead of 31.'], ['pdfmake', 'Builds a 68-page PDF report in 4 seconds instead of 31.'], ['nwsapi', 'Matches CSS selectors it has seen before about 40% faster.']
+  ], N = FIX.length, X = new Float32Array(N), Y = new Float32Array(N), lit = new Float32Array(N), STATE = ['Waiting for review', 'Merged', 'Closed without a merge'];
+  let pipe = new Path2D(), pick = 0, used = false, later = 0, step = 0, tall = true, cw = 80, ch = 60, r = 10, cy = 0, f1 = '', room = 0;
+  const say = i => input.setAttribute('aria-valuetext', `${FIX[i][0]}: ${FIX[i][1]} ${STATE[FIX[i][2] || 0]}.`), set = i => { if (pick === i && used) return; pick = i; used = true; input.value = i + 1; say(i); s.wake(); }; input.max = N; input.addEventListener('input', () => set(+input.value - 1)); say(0);
+  const point = () => { let b = -1, far = max(cw, ch) * .8; for (let i = 0; i < N; i++) { const d = hypot(X[i] - s.x, Y[i] - s.y); if (d < far) { far = d; b = i; } } if (b >= 0) set(b); s.cv.style.cursor = b >= 0 ? 'pointer' : ''; };
+  return {
+    open() { used = false; pick = 0; later = step = 0; },
+    size() {
+      tall = s.H > s.W; cy = s.top + (tall ? 30 : 20); f1 = show(tall ? 30 : 20); const top = s.small ? s.top + 18 : cy + (tall ? 96 : 50), bot = s.H - (s.small ? 4 : tall ? s.foot + 6 : 16), left = s.small ? 0 : s.l, w = s.W - left - (s.small ? 0 : s.r * .6), h = bot - top, cols = clamp(round(sqrt(N * w / h * .8)), 4, 11), rows = Math.ceil(N / cols); cw = w / cols; ch = h / rows; r = clamp(min(cw, ch) * .15, 5, 12); pipe = new Path2D(); room = s.W - s.l - s.r;
+      for (let i = 0; i < N; i++) { const y = floor(i / cols), x = y % 2 ? cols - 1 - i % cols : i % cols; X[i] = left + (x + .5 + (hash(i + 3) - .5) * .34) * cw; Y[i] = top + (y + .62 + (hash(i * 3 + 1) - .5) * .4) * ch; }
+      pipe.moveTo(-20, Y[0]); for (let i = 0; i < N; i++) { const a = i ? i - 1 : 0, mx = i ? (X[a] + X[i]) / 2 : X[0], turn = i && floor(a / cols) !== floor(i / cols); if (!i) { pipe.lineTo(X[0], Y[0]); continue; } if (turn) { const out_ = floor(a / cols) % 2 ? max(left + 4, min(X[a], X[i]) - cw * .32) : min(s.W - 6, max(X[a], X[i]) + cw * .32); pipe.arcTo(out_, Y[a], out_, Y[i], r); pipe.arcTo(out_, Y[i], X[i], Y[i], r); } else { const q = min(r, abs(Y[i] - Y[a]) / 2, abs(X[i] - X[a]) / 4); pipe.arcTo(mx, Y[a], mx, Y[i], q); pipe.arcTo(mx, Y[i], X[i], Y[i], q); } pipe.lineTo(X[i], Y[i]); }
+      pipe.lineTo(floor((N - 1) / cols) % 2 ? -20 : s.W + 20, Y[N - 1]); const e = input.style; e.left = left + 'px'; e.right = '0'; e.top = top + 'px'; e.height = h + 'px';
+    },
+    move() { point(); }, press() { point(); },
+    draw(dt, t) {
+      const quick = calm.matches, see = quick ? 1 : clamp(t / .5); if (!used && !quick && t > later) { later = t + 4.5; pick = step++ ? (pick + 7) % N : 0; } g.lineJoin = g.lineCap = 'round'; g.globalAlpha = see;
+      g.strokeStyle = C[0]; g.lineWidth = r * 1.7; g.stroke(pipe); g.strokeStyle = C[2]; g.lineWidth = r * 1.25; g.stroke(pipe); g.save(); g.translate(0, -r * .28); g.globalAlpha = see * .55; g.strokeStyle = C[3]; g.lineWidth = r * .2; g.stroke(pipe); g.restore();
+      for (let i = 0; i < N; i++) {
+        const [, , state] = FIX[i], on = i === pick && !s.small ? 1 : 0; lit[i] = quick ? on : near(lit[i], on, 12, dt); const k = r * (1 + lit[i] * .55), x = X[i], y = Y[i];
+        if (!state) { const grow = quick ? 1 : clamp((t - .4 - i * .03) / .6); g.strokeStyle = C[4]; g.lineWidth = 1.5; for (let q = 0; q < 4; q++) { const u = ((quick ? 1 : t) * (.2 + hash(i + 9) * .1) + q / 4 + hash(i)) % 1, b = r * (.16 + u * .42); g.globalAlpha = see * grow * sin(u * Math.PI) * .95; g.beginPath(); g.arc(x + sin(u * 7 + i + q) * r * .55, y - r - u * ch * .95, b, 0, TAU); g.stroke(); } g.globalAlpha = see; }
+        g.fillStyle = C[0]; g.beginPath(); g.roundRect(x - k * .95, y - k * 1.25, k * 1.9, k * 2.5, 3); g.fill(); g.fillStyle = state === 1 || lit[i] > .5 ? C[4] : state ? C[2] : C[3]; g.beginPath(); g.roundRect(x - k * .72, y - k * 1.02, k * 1.44, k * 2.04, 2); g.fill();
+        g.strokeStyle = C[0]; g.lineWidth = max(1.4, k * .2); g.beginPath(); if (state === 1) { g.moveTo(x - k * .38, y + k * .02); g.lineTo(x - k * .08, y + k * .36); g.lineTo(x + k * .42, y - k * .36); } else if (state) { g.moveTo(x - k * .32, y); g.lineTo(x + k * .32, y); } else { g.moveTo(x - k * .05, y - k * .9); g.lineTo(x + k * .2, y - k * .3); g.lineTo(x - k * .2, y + k * .1); g.lineTo(x + k * .1, y + k * .75); } g.stroke();
+        if (lit[i] > .02) { g.globalAlpha = see * lit[i]; g.strokeStyle = C[4]; g.lineWidth = 2; g.beginPath(); g.arc(x, y, k * 2.1, 0, TAU); g.stroke(); g.globalAlpha = see; }
+      }
+      if (!s.small) { const [name, text, state] = FIX[pick], n = tall ? 17 : 14; let big = tall ? 30 : 20; while (wide(g, name, show(big)) > room) big--; write(g, name, s.l, cy, show(big), C[4]); const rows = wrap(g, text, sans(n, 500), room); rows.forEach((q, i) => write(g, q, s.l, cy + (tall ? 27 : 20) + i * (n + 6), sans(n, 500), C[4])); const label = STATE[state || 0]; if (tall) write(g, label, s.l, cy + 27 + rows.length * (n + 6), sans(14, 700), C[3]); else if (wide(g, name, show(big)) + wide(g, label, sans(13, 700)) < room - 12) write(g, label, s.l + room, cy, sans(13, 700), C[3], 'right'); }
+      g.globalAlpha = 1; g.lineCap = 'butt'; return !quick;
+    }
+  };
+}
+
+function joints(s) {
+  const { g } = s, input = $('input', s.box), WORD = ['Gemeinde|rat+s|sitzung', 'Haupt|strasse+n|sanierung', 'Schul|haus|neu|bau', 'Kommission+s|sitzung', 'Bau|kredit', 'Rat|haus|platz', 'Sitzung+s|protokoll', 'Dach|sanierung', 'Kredit|abrechnung', 'Strasse+n|bau'];
+  const rows = WORD.map(w => w.split('|').map(p => { const [text, join = ''] = p.split('+'); return { text, join, key: text.toLowerCase(), w: 0, j: 0 }; })), count = new Map(); rows.forEach(r => r.forEach(p => count.set(p.key, (count.get(p.key) || 0) + 1))); const FIRST = ['sitzung', 'haus', 'kredit', 'sanierung', 'rat', 'bau', 'strasse'], KEYS = [...FIRST, ...[...count.keys()].filter(k => !FIRST.includes(k))], part = new Float32Array(rows.length);
+  let pick = 0, used = false, later = 0, tall = true, n = 10, fs = 24, lh = 40, y0 = 0, cy = 0, f = '', f1 = '', pad = 6; const nice = k => k[0].toUpperCase() + k.slice(1), say = () => { input.setAttribute('aria-valuetext', `${nice(KEYS[pick])}, in ${rows.slice(0, n).filter(r => r.some(p => p.key === KEYS[pick])).length} of ${n} words`); }, set = i => { if (i < 0 || i === pick && used) return; pick = i; used = true; input.value = i + 1; say(); s.wake(); };
+  input.max = KEYS.length; input.addEventListener('input', () => set(+input.value - 1)); say(); const spread = new Float32Array(1);
+  const spots = (r, o, each) => { let x = s.l; rows[r].forEach((p, i, a) => { const l = i ? pad * o : pad, w = p.w + l + (i < a.length - 1 ? pad * o : pad); each(p, x, i, null, w, l); x += w + (i < a.length - 1 ? o * spread[0] : 0); if (p.join) { each(null, x - o * spread[0] * .6, i, p); x += p.j * (1 - o); } }); return x; };
+  const point = () => { const r = floor((s.y - y0) / lh); let b = ''; if (r >= 0 && r < n) spots(r, part[r], (p, x, i, from, w) => { if (p && s.x >= x - 4 && s.x <= x + w + 4) b = p.key; }); s.cv.style.cursor = b ? 'pointer' : ''; if (b) set(KEYS.indexOf(b)); };
+  return {
+    open() { used = false; pick = 0; later = 2.6; part.fill(0); },
+    size() {
+      tall = s.H > s.W; const big = tall ? 50 : 30, room = s.W - s.l - (s.small ? s.l : s.r); f1 = show(big); cy = s.top + big * .8; y0 = cy + (tall ? 52 : 14); const h = s.H - y0 - (tall ? s.foot - 6 : 6); n = clamp(floor(h / (s.small ? 44 : tall ? 40 : 30)), 3, rows.length); lh = min(h / n, 62); fs = lh * .56; spread[0] = tall ? 16 : 11; pad = fs * .28;
+      const fill = () => { f = sans(fs, 700); g.font = f; let most = 0; rows.forEach((r, i) => { let w = 0; r.forEach((p, q) => { const t = q ? p.text.toLowerCase() : p.text; p.w = g.measureText(t).width; p.j = p.join ? g.measureText(p.join).width : 0; w += p.w + pad * 2 + max(p.j, spread[0]); }); if (i < n) most = max(most, w); }); return most; }; const most = fill(); if (most > room) { fs *= room / most; pad = fs * .28; fill(); } const e = input.style; e.left = s.l + 'px'; e.right = s.r + 'px'; e.top = y0 + 'px'; e.height = lh * n + 'px';
+    },
+    move() { if (s.mouse || s.held) point(); }, press() { point(); },
+    draw(dt, t) {
+      const quick = calm.matches; if (!used && !quick && t > later) { later = t + 2.6; pick = (pick + 1) % FIRST.length; } const key = KEYS[pick], see = clamp(t / .4); let busy = t < 1.4, c = 0; const h = lh * .8;
+      for (let r = 0; r < n; r++) {
+        const hit = rows[r].some(p => p.key === key), want = hit ? 1 : 0; if (hit) c++; part[r] = quick ? want : near(part[r], want, 9, dt); if (abs(part[r] - want) > .004) busy = true; else part[r] = want; const o = part[r], come = quick ? 1 : out((t - r * .05) / .5), y = y0 + r * lh, m = y + h * .5 + fs * .35; g.globalAlpha = come * see;
+        const end = spots(r, 0, () => {}); if (o < .5) { g.fillStyle = C[1]; g.fillRect(s.l, y, end - s.l, h); }
+        spots(r, o, (p, x, i, from, w, l) => {
+          if (!p) { g.globalAlpha = come * (1 - o * .35); g.save(); g.translate(x, m + o * h * .3); g.rotate(o * .5); write(g, from.join, 0, 0, f, C[3]); g.restore(); g.globalAlpha = come; return; }
+          const on = p.key === key, tilt = on ? 0 : (i % 2 ? 1 : -1) * .025 * o; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(tilt); if (o >= .5) { g.fillStyle = on ? C[4] : C[1]; g.fillRect(-w / 2, -h / 2, w, h); } else if (on) { g.globalAlpha = come * o * 2; g.fillStyle = C[4]; g.fillRect(-w / 2, -h / 2, w, h); g.globalAlpha = come; } write(g, i ? p.text.toLowerCase() : p.text, l - w / 2, fs * .35, f, on && o > .3 ? C[0] : o > .3 ? C[3] : C[4]); g.restore();
+        });
+      }
+      g.globalAlpha = see; write(g, nice(key), s.l - 1, cy, f1, C[4]); const text = `in ${c} of ${n} words, a plain search finds none`; if (tall) write(g, text, s.l, cy + 27, snug(g, text, 18, s.W - s.l - s.r), C[4]); else { const off = s.l + wide(g, nice(key), f1) + 12; write(g, text, off, cy - 4, snug(g, text, 15, s.W - off - s.r), C[4]); } g.globalAlpha = 1; return busy ? true : used || quick ? false : 120;
+    }
+  };
+}
+
+const flutes = $$('.flute'), projects = $('#projects'), MAKE = [records, fahrplan, trains, leaks, joints, budget, trial, tax, lines, proofs, hear, plans, promises, gateway, herd, chamber, moved, stops, francs, uplift, editions, thesis, outlook];
 let act = null, raf = 0, last = 0, nap = 0, tapped = null, tapY = 0;
 const arts = flutes.map((f, i) => {
   const box = $('.art', f), cv = $('canvas', box), g = cv.getContext('2d'), s = { f, box, cv, g, W: 0, H: 0, d: 1, t: 0, x: 0, y: 0, over: false, held: false, mouse: true, idle: 9, seen: false, stale: true, fresh: true, wake() { if (act === s) wake(); } };
-  s.k = MAKE[i](s);
+  s.name = MAKE[i].name; s.k = MAKE[i](s);
   const put = e => { ready(s); s.x = e.offsetX; s.y = e.offsetY; s.idle = 0; s.mouse = e.pointerType === 'mouse'; };
   cv.addEventListener('pointermove', e => { put(e); if (s.mouse || s.held) s.over = true; s.k.move && s.k.move(); s.wake(); });
   cv.addEventListener('pointerdown', e => { if (e.button) return; put(e); s.over = s.held = true; cv.setPointerCapture(e.pointerId); s.k.press && s.k.press(); s.wake(); });
@@ -962,7 +1098,7 @@ function look() {
   }
   tapped = null;
 }
-const shelf = $('.flutes'), spines = flutes.map(f => $('h3 button', f)), titles = spines.map(b => b.textContent.trim()), MUTE = { 1: 17, 4: 99, 11: 20 }, READ = { 5: 8, 6: 8, 7: 0, 9: 0, 10: 0, 14: 8, 16: 8, 17: 8 }, CUT = { 5: 40, 6: 130, 13: 26, 17: 260, 18: 46 }, ZOOM = { 17: 380 }, VIEW = 440, inkText = CanvasRenderingContext2D.prototype.fillText;
+const shelf = $('.flutes'), spines = flutes.map(f => $('h3 button', f)), titles = spines.map(b => b.textContent.trim()), MUTE = { budget: 17, lines: 99, chamber: 20 }, READ = { proofs: 8, hear: 8, plans: 0, gateway: 0, herd: 0, joints: 8, francs: 8, editions: 8, thesis: 8 }, CUT = { proofs: 40, hear: 130, stops: 26, thesis: 260, outlook: 46 }, ZOOM = { thesis: 380 }, named = c => arts[c.i].name, VIEW = 440, inkText = CanvasRenderingContext2D.prototype.fillText;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const book = (i, tag, cls) => { const e = el(tag, cls), cv = el('canvas'); cv.setAttribute('aria-hidden', 'true'); e.append(cv, el('b', '', titles[i]), el('span', '', spines[i].dataset.line)); return { e, cv, i, done: false, seen: false }; };
 const wall = el('div', 'wall'), lead = el('p'), steer = el('div', 'steer'), peek = book(0, 'div', 'peek');
@@ -977,15 +1113,15 @@ shelf.append(wall, steer, peek.e);
 const plays = new Map(), order = flutes.map((_, i) => i * 7 % flutes.length); let loop = 0, then = 0, beat = 0, turn = 0, wander = 0, over = null, dwell = 0;
 const walled = () => shelf.classList.contains('walled') && !piled.matches, shown = () => { const r = shelf.getBoundingClientRect(); return r.top < innerHeight * .75 && r.bottom > innerHeight * .25 && (!root.classList.contains('flow') || projects.classList.contains('here')); };
 function stage(s, c) {
-  const { cv } = c, w = cv.clientWidth, h = cv.clientHeight, d = min(devicePixelRatio || 1, 2.5), k = w / (ZOOM[c.i] || VIEW), css = getComputedStyle(s.f); if (!w || !h) return false;
+  const { cv } = c, w = cv.clientWidth, h = cv.clientHeight, d = min(devicePixelRatio || 1, 2.5), k = w / (ZOOM[named(c)] || VIEW), css = getComputedStyle(s.f); if (!w || !h) return false;
   const W = round(w * d), H = round(h * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  s.cut = CUT[c.i] || 0; s.small = true; s.W = w / k; s.H = h / k + s.cut; s.d = d * k; s.k_ = k; s.bg = css.getPropertyValue('--bg').trim(); s.fg = css.getPropertyValue('--fg').trim();
+  s.cut = CUT[named(c)] || 0; s.small = true; s.W = w / k; s.H = h / k + s.cut; s.d = d * k; s.k_ = k; s.bg = css.getPropertyValue('--bg').trim(); s.fg = css.getPropertyValue('--fg').trim();
   s.l = s.r = s.x0 = (c.cv.className === 'mini' ? 14 : parseFloat(getComputedStyle(c.cv.parentNode).paddingLeft)) / k; const under = c.cv.nextElementSibling?.nextElementSibling; s.top = (c.cv.className === 'mini' ? 8 : under.offsetTop + under.offsetHeight + 8) / k; s.foot = 14; s.inTop = s.H + 90; s.over = s.held = false; s.stale = s.fresh = true;
   const key = [W, H, s.top, s.cut].join(); if (s.key !== key) { s.key = key; s.cv.width = W; s.cv.height = H; s.k.size(); } return true;
 }
 function paint(s, c, dt, t) {
   const { g } = s, k = s.k_; s.t = t; g.setTransform(s.d, 0, 0, s.d, 0, 0); g.clearRect(0, 0, s.W, s.H); g.globalAlpha = 1;
-  const least = max(READ[c.i] ?? 10, (MUTE[c.i] || 0) * k); if (least) g.fillText = function (...a) { if (parseFloat(/([\d.]+)px/.exec(this.font)[1]) * k > least) inkText.apply(this, a); };
+  const least = max(READ[named(c)] ?? 10, (MUTE[named(c)] || 0) * k); if (least) g.fillText = function (...a) { if (parseFloat(/([\d.]+)px/.exec(this.font)[1]) * k > least) inkText.apply(this, a); };
   const more = s.k.draw(dt, t); delete g.fillText;
   const o = c.cv.getContext('2d'); o.clearRect(0, 0, c.cv.width, c.cv.height); o.drawImage(s.cv, 0, 0); return more;
 }
@@ -1030,7 +1166,7 @@ function label() {
   if (i >= 0) upNext.textContent = `Next: ${titles[(i + 1) % flutes.length]}`; else if (!on) peekAt(-1);
 }
 function take(i) {
-  hover(null); [...plays.keys()].forEach(shut); const cols = getComputedStyle(wall).gridTemplateColumns.split(' ').length, at = n => { const q = n + (cols > 5 ? 2 : 1); return [q % cols, floor(q / cols)]; }, [x, y] = at(i);
+  hover(null); [...plays.keys()].forEach(shut); const cols = getComputedStyle(wall).gridTemplateColumns.split(' ').length, at = n => { const q = n + 1; return [q % cols, floor(q / cols)]; }, [x, y] = at(i);
   covers.forEach((c, n) => { const [u, v] = at(n); c.e.style.setProperty('--far', round(hypot(u - x, v - y) * 10) / 10); }); choose(flutes[i]); label();
 }
 const go = by => { const i = flutes.findIndex(f => f.classList.contains('on')); if (i >= 0) { peekAt(-1); choose(flutes[(i + by + flutes.length) % flutes.length]); } };
@@ -1142,7 +1278,7 @@ function globe(s) {
 const FACTS = { metro, weeks, globe };
 const decks = $$('.deck').map(e => ({ e, on: false, tiles: $$('.tile', e).map(a => {
   const cv = el('canvas'); cv.setAttribute('aria-hidden', 'true'); a.prepend(cv);
-  const own = el('canvas'), s = { f: a, cv: own, g: own.getContext('2d'), W: 0, H: 0, d: 1, t: 0, x: 0, y: 0, over: false, held: false, mouse: true, idle: 9, wake() { } }, i = arts.push(s) - 1; s.k = FACTS[a.dataset.art](s); ZOOM[i] = +a.dataset.zoom || 260; return { e: a, cv, i, run: +a.dataset.run, done: false };
+  const own = el('canvas'), s = { f: a, cv: own, g: own.getContext('2d'), W: 0, H: 0, d: 1, t: 0, x: 0, y: 0, over: false, held: false, mouse: true, idle: 9, wake() { } }, i = arts.push(s) - 1; s.name = a.dataset.art; s.k = FACTS[s.name](s); ZOOM[s.name] = +a.dataset.zoom || 260; return { e: a, cv, i, run: +a.dataset.run, done: false };
 }) }));
 function meet(d, on) {
   if (d.on === on) return; d.on = on; d.tiles.forEach(c => {
